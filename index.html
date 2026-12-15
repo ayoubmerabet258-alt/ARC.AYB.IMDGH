@@ -3,15 +3,15 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Medracen M-01 Architectural Teardown Simulator</title>
+    <title>Medracen (Imedghassen) Royal Numidian Mausoleum — 3D Architectural Simulator</title>
     <meta
       name="description"
-      content="Interactive 3D architectural teardown, cutaway cross-section, and structural inspection simulator of the ancient Medracen stepped-cone stone mausoleum."
+      content="Interactive 3D architectural teardown and cutaway simulator of the Medracen (Imedghassen) Royal Numidian Mausoleum in Boumia, Batna (c. 320–220 BCE): 58.86 m base, 18.50 m height, 23 stepped tiers, 11.40 m flat apex, 60 smooth Doric columns, 3 false doors, and cedar-beamed burial gallery."
     />
-    <meta property="og:title" content="Medracen M-01 Architectural Teardown Simulator" />
+    <meta property="og:title" content="Medracen (Imedghassen) Royal Numidian Mausoleum — 3D Architectural Simulator" />
     <meta
       property="og:description"
-      content="Interactive 3D architectural teardown, cutaway cross-section, and structural inspection simulator of the ancient Medracen stepped-cone stone mausoleum."
+      content="Interactive 3D architectural teardown and cutaway simulator of the Medracen (Imedghassen) Royal Numidian Mausoleum in Boumia, Batna (c. 320–220 BCE)."
     />
     <meta property="og:type" content="website" />
     <meta name="twitter:card" content="summary_large_image" />
@@ -442,6 +442,15 @@
 
       .metric-val.accent {
         color: var(--accent);
+      }
+
+      .geo-brief {
+        margin-top: 9px;
+        padding-top: 8px;
+        border-top: 1px solid var(--border);
+        font-size: 11px;
+        line-height: 1.42;
+        color: var(--ink-muted);
       }
 
       /* Meter Rows */
@@ -875,8 +884,8 @@
     <header id="hud-header" class="hud-card">
       <div class="header-brand">
         <span class="brand-code">MEDRACEN / M-01</span>
-        <span class="brand-title" id="txt-brand-title">Stepped Mausoleum Architectural Simulator</span>
-        <span class="brand-meta" id="txt-brand-meta">Numidian Royal Tumulus · Batna, c. 3rd C. BCE · 1:1 Meter Studio Scale</span>
+        <span class="brand-title" id="txt-brand-title">Royal Numidian Mausoleum (Imedghassen)</span>
+        <span class="brand-meta" id="txt-brand-meta">Boumia, Batna (Aurès), Algeria · c. 320–220 BCE · Oldest Royal Mausoleum in North Africa</span>
       </div>
       <div class="header-right">
         <div class="header-telemetry">
@@ -915,69 +924,72 @@
             <span class="metric-val" id="tel-diameter">58.86 m</span>
           </div>
           <div class="metric-item">
-            <span class="metric-label" id="txt-lbl-ratio">Base / Height Ratio</span>
-            <span class="metric-val" id="tel-ratio">2.82 : 1</span>
+            <span class="metric-label" id="txt-lbl-height">Total Height (Envelope)</span>
+            <span class="metric-val accent" id="tel-height">18.50 m</span>
           </div>
           <div class="metric-item">
             <span class="metric-label" id="txt-lbl-courses">Stepped Courses</span>
-            <span class="metric-val" id="tel-courses">28 tiers</span>
+            <span class="metric-val" id="tel-courses">23 tiers</span>
           </div>
           <div class="metric-item">
-            <span class="metric-label" id="txt-lbl-slope">Cone Slope Angle</span>
-            <span class="metric-val" id="tel-slope">30.2°</span>
+            <span class="metric-label" id="txt-lbl-apex">Top Platform Ø</span>
+            <span class="metric-val" id="tel-apex">11.40 m</span>
           </div>
           <div class="metric-item">
-            <span class="metric-label" id="txt-lbl-height">Current Envelope H</span>
-            <span class="metric-val accent" id="tel-height">20.90 m</span>
+            <span class="metric-label" id="txt-lbl-ratio">Base / Height Ratio</span>
+            <span class="metric-val" id="tel-ratio">3.18 : 1</span>
           </div>
           <div class="metric-item">
             <span class="metric-label" id="txt-lbl-wedge">Cutaway Wedge</span>
             <span class="metric-val accent" id="tel-wedge">0.0°</span>
           </div>
         </div>
+        <div class="geo-brief" id="txt-geo-brief">
+          Boumia, Batna (Aurès), Algeria · 3rd C. BCE (c. 320–220 BCE). ~4.5 m drum with cavetto cornice, 0.97×0.58 m stepped tiers &amp; flat circular apex.
+        </div>
       </section>
 
       <!-- Panel 2: Masonry & Structural Load -->
       <section class="hud-card panel">
         <div class="panel-header">
-          <span class="panel-title" id="txt-load-title">Masonry &amp; Structural Load</span>
+          <span class="panel-title" id="txt-load-title">Architecture &amp; Interior Spec</span>
           <span class="panel-unit" id="txt-load-unit">SURVEY INDEX</span>
         </div>
         <div class="meter-list">
           <div class="meter-row">
             <div class="meter-top">
-              <span class="meter-name" id="txt-load-ashlar">Dressed Ashlar Courses</span>
-              <span class="meter-readout" id="load-ashlar">1,510 blks</span>
+              <span class="meter-name" id="txt-load-ashlar">Stepped Ashlar (23 Tiers)</span>
+              <span class="meter-readout" id="load-ashlar">1,480 blks</span>
             </div>
             <div class="meter-track">
-              <div class="meter-fill" id="bar-ashlar" style="width: 88%;"></div>
+              <div class="meter-fill" id="bar-ashlar" style="width: 100%;"></div>
             </div>
           </div>
           <div class="meter-row">
             <div class="meter-top">
-              <span class="meter-name" id="txt-load-columns">Engaged Doric Drum Ring</span>
-              <span class="meter-readout" id="load-columns">60 cols</span>
+              <span class="meter-name" id="txt-load-columns">Smooth Doric Cols &amp; Doors</span>
+              <span class="meter-readout" id="load-columns">60 cols · 3 doors</span>
             </div>
             <div class="meter-track">
-              <div class="meter-fill" id="bar-columns" style="width: 74%;"></div>
+              <div class="meter-fill" id="bar-columns" style="width: 100%;"></div>
             </div>
           </div>
           <div class="meter-row">
             <div class="meter-top">
-              <span class="meter-name" id="txt-load-perimeter">Perimeter Fallen Blocks</span>
-              <span class="meter-readout" id="load-perimeter">34 blks</span>
+              <span class="meter-name" id="txt-load-chamber">Chamber &amp; Cedar Gallery</span>
+              <span class="meter-readout" id="load-chamber">3.3×1.5 m · 17 beams</span>
             </div>
             <div class="meter-track">
-              <div class="meter-fill" id="bar-perimeter" style="width: 42%;"></div>
+              <div class="meter-fill" id="bar-chamber" style="width: 20%;"></div>
             </div>
           </div>
           <div class="meter-row">
             <div class="meter-top">
-              <span class="meter-name" id="txt-load-shoring">Timber Shoring &amp; Boarding</span>
-              <span class="meter-readout" id="load-shoring">SE Flank · Active</span>
+              <span class="meter-name" id="txt-load-shoring">Shoring &amp; Fallen Blocks</span>
+              <span class="meter-readout" id="load-shoring">SE Flank · 34 blks</span>
             </div>
             <div class="meter-track">
-              <div class="meter-fill accent" id="bar-shoring" style="width: 66%;"></div>
+              <div class="meter-fill accent" id="bar-shoring" style="width: 72%;"></div>
             </div>
           </div>
         </div>
@@ -1141,15 +1153,20 @@
       const MONUMENT_SPECS = {
         baseDiameter: 58.86,
         baseRadius: 29.43,
-        drumHeight: 4.45,
-        steppedConeHeight: 15.10, // 28 concentric stepped courses
-        apexCapHeight: 1.35, // Pointed triangular pyramidion capstone
-        coneHeight: 16.45,
-        totalHeight: 20.90,
-        courseCount: 28,
+        drumHeight: 4.50,
+        atticHeight: 0.66, // Heavy cornice coping ledge above cavetto
+        coneBaseY: 5.16, // 4.50 + 0.66
+        stepHeight: 0.58,
+        stepWidth: 0.97,
+        steppedConeHeight: 13.34, // 23 * 0.58 m
+        totalHeight: 18.50, // 5.16 + 13.34 m
+        courseCount: 23,
         columnCount: 60,
-        summitRadius: 1.15,
-        slopeAngleDeg: 30.2,
+        falseDoorCount: 3,
+        cedarBeamCount: 17,
+        apexDiameter: 11.40,
+        apexRadius: 5.70,
+        slopeAngleDeg: 30.9, // atan2(13.34, 22.31)
         cutCenterAngle: Math.PI * 0.24,
         tourDuration: 30.0,
         idleAutoTourDelay: 15.0,
@@ -1157,12 +1174,13 @@
 
       const I18N = {
         en: {
-          pageTitle: "Medracen M-01 Architectural Teardown Simulator",
+          pageTitle: "Medracen (Imedghassen) Royal Numidian Mausoleum — 3D Architectural Simulator",
           fallbackTitle: "3D Viewport Unavailable",
           fallbackDesc:
             "WebGL rendering could not be initialized or lost context. Please enable hardware acceleration or reload the page.",
-          brandTitle: "Stepped Mausoleum Architectural Simulator",
-          brandMeta: "Numidian Royal Tumulus · Batna, c. 3rd C. BCE · 1:1 Meter Studio Scale",
+          brandTitle: "Royal Numidian Mausoleum (Imedghassen)",
+          brandMeta:
+            "Boumia, Batna (Aurès), Algeria · 3rd C. BCE (c. 320–220 BCE) · Oldest Royal Mausoleum in North Africa",
           camLabel: "CAM",
           asmLabel: "ASM",
           cutLabel: "CUT",
@@ -1179,22 +1197,27 @@
           geoTitle: "Geometry & Proportions",
           geoUnit: "METRIC 1:1",
           baseDiameter: "Base Diameter",
-          bhRatio: "Base / Height Ratio",
+          currentHeight: "Total Height (Envelope)",
           steppedCourses: "Stepped Courses",
-          slopeAngle: "Cone Slope Angle",
-          currentHeight: "Current Envelope H",
+          topPlatform: "Top Platform Ø",
+          bhRatio: "Base / Height Ratio",
           cutawayWedge: "Cutaway Wedge",
+          geoBrief:
+            "Boumia, Batna (Aurès), Algeria · 3rd C. BCE (c. 320–220 BCE) — oldest preserved royal mausoleum in North Africa. 23 tiers (0.97×0.58 m) & flat 11.40 m circular apex.",
           unitM: "m",
           unitTiers: "tiers",
-          loadTitle: "Masonry & Structural Load",
+          loadTitle: "Architecture & Interior Spec",
           loadUnit: "SURVEY INDEX",
-          ashlarCourses: "Dressed Ashlar Courses",
-          doricRing: "Engaged Doric Drum Ring",
-          perimeterBlocks: "Perimeter Fallen Blocks",
-          timberShoring: "Timber Shoring & Boarding",
+          ashlarCourses: "Stepped Ashlar (23 Tiers)",
+          doricRing: "Smooth Doric Cols & Doors",
+          chamberGallery: "Chamber & Cedar Gallery",
+          shoringBlocks: "Shoring & Fallen Blocks",
           unitBlks: "blks",
           unitCols: "cols",
-          shoringActive: "SE Flank · Active",
+          doorsShort: "3 false doors",
+          chamberShort: "3.3×1.5 m · 17 beams",
+          chamberOpenShort: "1.6×0.7 m Entry · 17 beams",
+          shoringActive: "SE Flank · 34 blks",
           shoringSectioned: "SECTIONED",
           shoringOffset: "OFFSET",
           exposureTitle: "Layer Inspection Exposure",
@@ -1224,16 +1247,16 @@
           manualIdle: "MANUAL · AUTO-TOUR IN {s}s",
           chapters: [
             "00:00 OVERVIEW",
-            "00:07 BASE & SHORING",
+            "00:07 DRUM & DOORS",
             "00:15 150° CUTAWAY",
             "00:23 EXPLODE TIERS",
           ],
           opActions: {
-            surveyFull: "SURVEY FULL MONUMENT",
-            inspectCourses: "INSPECT STEPPED COURSES & APEX",
-            isolateBaseShoring: "ISOLATE BASE & SHORING",
-            open150Cutaway: "OPEN 150° CUTAWAY WEDGE",
-            explodeTiers: "EXPLODE MASONRY TIERS",
+            surveyFull: "SURVEY FULL MONUMENT (Ø 58.86M · H 18.50M)",
+            inspectCourses: "INSPECT 23 STEPPED TIERS & 11.40M FLAT APEX",
+            isolateBaseShoring: "ISOLATE DRUM, FALSE DOORS & SHORING",
+            open150Cutaway: "OPEN 150° CUTAWAY · 17 CEDAR BEAMS & CHAMBER",
+            explodeTiers: "EXPLODE 23 MASONRY TIERS",
             collapseTiers: "COLLAPSE MASONRY TIERS",
             closeCutaway: "CLOSE CUTAWAY WEDGE",
             isolatePrefix: "ISOLATE",
@@ -1252,19 +1275,19 @@
           },
           subsystems: {
             "stepped-cone": {
-              shortLabel: "STEPPED CONE",
-              title: "STEPPED CONE & APEX",
-              callout: "STEPPED CONE · 28 TIERS & APEX",
+              shortLabel: "CONE & APEX",
+              title: "23 TIERS & 11.40M FLAT APEX",
+              callout: "23 STEPPED TIERS · Ø 11.40M FLAT APEX",
             },
             "base-drum": {
-              shortLabel: "BASE DRUM",
-              title: "CYLINDRICAL BASE DRUM",
-              callout: "CYLINDRICAL BASE DRUM · Ø 58.86M",
+              shortLabel: "DRUM & DOORS",
+              title: "DRUM, CAVETTO & 3 FALSE DOORS",
+              callout: "4.5M DRUM · CAVETTO & 3 FALSE DOORS",
             },
             "columns-moldings": {
-              shortLabel: "COLUMNS",
-              title: "ENGAGED COLUMNS & MOLDINGS",
-              callout: "60 ENGAGED DORIC COLUMNS",
+              shortLabel: "60 DORIC COLS",
+              title: "60 SMOOTH DORIC COLUMNS",
+              callout: "60 SMOOTH ENGAGED DORIC COLUMNS",
             },
             "timber-shoring": {
               shortLabel: "SHORING",
@@ -1277,19 +1300,20 @@
               callout: "SCATTERED PERIMETER ASHLAR",
             },
             "interior-cut": {
-              shortLabel: "INTERIOR CUT",
-              title: "INTERNAL CORE / CROSS-SECTION",
-              callout: "FUNERARY CHAMBER & DROMOS",
+              shortLabel: "GALLERY & TOMB",
+              title: "ENTRY, 17 BEAMS & 3.3×1.5M CHAMBER",
+              callout: "ENTRY 1.6×0.7M · 17 CEDAR BEAMS · 3.3×1.5M",
             },
           },
         },
         fr: {
-          pageTitle: "Medracen M-01 — Simulateur Architectural d'Éclaté 3D",
+          pageTitle: "Medracen (Imedghassen) — Mausolée Royal Numide · Simulateur 3D",
           fallbackTitle: "Vue 3D indisponible",
           fallbackDesc:
             "Le rendu WebGL n'a pas pu être initialisé ou a perdu son contexte. Activez l'accélération matérielle ou rechargez la page.",
-          brandTitle: "Simulateur Architectural du Mausolée à Degrés",
-          brandMeta: "Tumulus Royal Numide · Batna, IIIe s. av. J.-C. · Échelle 1:1 m",
+          brandTitle: "Mausolée Royal Numide (Imedghassen)",
+          brandMeta:
+            "Boumia, Batna (Aurès), Algérie · IIIe s. av. J.-C. (c. 320–220) · Plus ancien mausolée royal d'Afrique du Nord",
           camLabel: "CAM",
           asmLabel: "ENS",
           cutLabel: "COUPE",
@@ -1306,22 +1330,27 @@
           geoTitle: "Géométrie & Proportions",
           geoUnit: "MÉTRIQUE 1:1",
           baseDiameter: "Diamètre de base",
-          bhRatio: "Ratio Base / Hauteur",
+          currentHeight: "Hauteur totale H",
           steppedCourses: "Assises à degrés",
-          slopeAngle: "Pente du cône",
-          currentHeight: "Hauteur actuelle H",
+          topPlatform: "Plateforme sommet Ø",
+          bhRatio: "Ratio Base / Hauteur",
           cutawayWedge: "Angle de coupe",
+          geoBrief:
+            "Boumia, Batna (Aurès), Algérie · IIIe s. av. J.-C. (c. 320–220) — plus ancien mausolée royal préservé d'Afrique du Nord. 23 gradins (0,97×0,58 m) & plateau plat Ø 11,40 m.",
           unitM: "m",
-          unitTiers: "assises",
-          loadTitle: "Maçonnerie & Charges",
+          unitTiers: "gradins",
+          loadTitle: "Architecture & Spéc. Interne",
           loadUnit: "INDICE RELEVÉ",
-          ashlarCourses: "Assises en pierre de taille",
-          doricRing: "Colonnade dorique engagée",
-          perimeterBlocks: "Blocs épars au périmètre",
-          timberShoring: "Étaiement & platelage bois",
+          ashlarCourses: "Assises en pierre (23 gradins)",
+          doricRing: "60 col. doriques & 3 fausses portes",
+          chamberGallery: "Chambre & galerie en cèdre",
+          shoringBlocks: "Étaiement & blocs épars",
           unitBlks: "blocs",
           unitCols: "col.",
-          shoringActive: "Flanc SE · Actif",
+          doorsShort: "3 fausses portes",
+          chamberShort: "3,3×1,5 m · 17 poutres",
+          chamberOpenShort: "Entrée 1,6×0,7 m · 17 poutres",
+          shoringActive: "Flanc SE · 34 blocs",
           shoringSectioned: "COUPÉ",
           shoringOffset: "DÉCALAGE",
           exposureTitle: "Exposition des Couches",
@@ -1329,7 +1358,7 @@
           assembliesTitle: "Ensembles",
           assembliesUnit: "ISOLER & CADRER",
           btnAll: "TOUT",
-          btnCone: "CÔNE À DEGRÉS",
+          btnCone: "CÔNE TRONQUÉ",
           btnDrum: "TAMBOUR BASE",
           btnShoring: "ÉTAIEMENT",
           btnPerimeter: "BLOCS PÉRIMÈTRE",
@@ -1351,20 +1380,20 @@
           manualIdle: "MANUEL · VISITE AUTO DANS {s}s",
           chapters: [
             "00:00 VUE GLOBALE",
-            "00:07 BASE & ÉTAIEMENT",
+            "00:07 TAMBOUR & PORTES",
             "00:15 COUPE 150°",
-            "00:23 ÉCLATÉ ASSISES",
+            "00:23 ÉCLATÉ GRADINS",
           ],
           opActions: {
-            surveyFull: "RELEVÉ COMPLET DU MONUMENT",
-            inspectCourses: "INSPECTER LES ASSISES & SOMMET",
-            isolateBaseShoring: "ISOLER LA BASE & L'ÉTAIEMENT",
-            open150Cutaway: "OUVRIR LA COUPE À 150°",
-            explodeTiers: "ÉCLATER LES ASSISES",
-            collapseTiers: "RASSEMBLER LES ASSISES",
+            surveyFull: "RELEVÉ COMPLET (Ø 58,86 M · H 18,50 M)",
+            inspectCourses: "INSPECTER 23 GRADINS & PLATEAU PLAT Ø 11,40 M",
+            isolateBaseShoring: "ISOLER TAMBOUR, FAUSSES PORTES & ÉTAIEMENT",
+            open150Cutaway: "COUPE 150° · 17 POUTRES CÈDRE & CHAMBRE 3,3×1,5 M",
+            explodeTiers: "ÉCLATER LES 23 GRADINS",
+            collapseTiers: "RASSEMBLER LES GRADINS",
             closeCutaway: "FERMER LA COUPE",
             isolatePrefix: "ISOLER",
-            explodePrefix: "ÉCLATÉ ASSISES",
+            explodePrefix: "ÉCLATÉ GRADINS",
             cutawayPrefix: "COUPE TRANSVERSALE",
           },
           statuses: {
@@ -1379,19 +1408,19 @@
           },
           subsystems: {
             "stepped-cone": {
-              shortLabel: "CÔNE & SOMMET",
-              title: "ASSISES À DEGRÉS & SOMMET",
-              callout: "CÔNE À DEGRÉS · 28 ASSISES & POINTE",
+              shortLabel: "CÔNE & PLATEAU",
+              title: "23 GRADINS & PLATEAU Ø 11,40 M",
+              callout: "23 GRADINS · PLATEAU PLAT Ø 11,40 M",
             },
             "base-drum": {
-              shortLabel: "TAMBOUR",
-              title: "TAMBOUR CYLINDRIQUE DE BASE",
-              callout: "TAMBOUR DE BASE · Ø 58,86 M",
+              shortLabel: "TAMBOUR & PORTES",
+              title: "TAMBOUR, CORNICHE & 3 FAUSSES PORTES",
+              callout: "TAMBOUR 4,5 M · CORNICHE & 3 FAUSSES PORTES",
             },
             "columns-moldings": {
-              shortLabel: "COLONNES",
-              title: "COLONNES ENGAGÉES & CORNICHE",
-              callout: "60 COLONNES DORIQUES ENGAGÉES",
+              shortLabel: "60 COL. DORIQUES",
+              title: "60 COLONNES DORIQUES LISSES",
+              callout: "60 COLONNES DORIQUES LISSES ENGAGÉES",
             },
             "timber-shoring": {
               shortLabel: "ÉTAIEMENT",
@@ -1404,19 +1433,20 @@
               callout: "BLOCS ÉPARS AU PÉRIMÈTRE",
             },
             "interior-cut": {
-              shortLabel: "INTÉRIEUR",
-              title: "NOYAU INTERNE / COUPE",
-              callout: "CHAMBRE FUNÉRAIRE & DROMOS",
+              shortLabel: "GALERIE & TOMBE",
+              title: "ENTRÉE, 17 POUTRES & CHAMBRE 3,3×1,5 M",
+              callout: "ENTRÉE 1,6×0,7 M · 17 POUTRES CÈDRE · 3,3×1,5 M",
             },
           },
         },
         ar: {
-          pageTitle: "إيمدغاسن M-01 — محاكي التفكيك والفحص المعماري ثلاثي الأبعاد",
+          pageTitle: "ضريح إيمدغاسن الملكي النوميدي — محاكي التفكيك المعماري ثلاثي الأبعاد",
           fallbackTitle: "العرض ثلاثي الأبعاد غير متاح",
           fallbackDesc:
             "تعذر تهيئة WebGL أو فُقد السياق الرسومي. يرجى تفعيل تسريع الأجهزة أو إعادة تحميل الصفحة.",
-          brandTitle: "محاكي التفكيك المعماري للضريح المدرج",
-          brandMeta: "ضريح ملكي نوميدي · باتنة، القرن 3 ق.م · مقياس استوديو 1:1 م",
+          brandTitle: "ضريح إيمدغاسن الملكي النوميدي (مادغاسن)",
+          brandMeta:
+            "بومية، باتنة (الأوراس)، الجزائر · القرن 3 ق.م (حوالي 320–220 ق.م) · أقدم ضريح ملكي محفوظ في شمال إفريقيا",
           camLabel: "كاميرا",
           asmLabel: "مكوّن",
           cutLabel: "قطع",
@@ -1433,22 +1463,27 @@
           geoTitle: "الهندسة والأبعاد",
           geoUnit: "متري 1:1",
           baseDiameter: "قطر القاعدة",
-          bhRatio: "نسبة القاعدة / الارتفاع",
+          currentHeight: "الارتفاع الكلي",
           steppedCourses: "المداميك المدرجة",
-          slopeAngle: "زاوية ميل المخروط",
-          currentHeight: "الارتفاع الحالي",
+          topPlatform: "قطر المنصة العلوية",
+          bhRatio: "نسبة القاعدة / الارتفاع",
           cutawayWedge: "زاوية القطع",
+          geoBrief:
+            "بومية، باتنة (الأوراس)، الجزائر · القرن 3 ق.م (320–220 ق.م) — أقدم ضريح ملكي محفوظ بشمال إفريقيا. 23 درجة (0.97×0.58 م) ومنصة دائرية مسطحة بقطر 11.40 م.",
           unitM: "م",
-          unitTiers: "مدماك",
-          loadTitle: "البناء والأحمال الإنشائية",
+          unitTiers: "مدماكاً",
+          loadTitle: "المواصفات المعمارية والداخلية",
           loadUnit: "مؤشر المسح",
-          ashlarCourses: "مداميك الحجر المنحوت",
-          doricRing: "الأعمدة الدورية المدمجة",
-          perimeterBlocks: "الكتل الحجرية المتناثرة",
-          timberShoring: "الدعامات والألواح الخشبية",
+          ashlarCourses: "الحجر المنحوت (23 مدماكاً)",
+          doricRing: "60 عموداً دورياً و3 أبواب وهمية",
+          chamberGallery: "الحجرة الجنائزية والرواق",
+          shoringBlocks: "الدعامات والكتل المحيطية",
           unitBlks: "كتلة",
           unitCols: "عمود",
-          shoringActive: "الجانب الجنوبي الشرقي · نشط",
+          doorsShort: "3 أبواب وهمية",
+          chamberShort: "3.3×1.5 م · 17 عارضة أرز",
+          chamberOpenShort: "مدخل 1.6×0.7 م · 17 عارضة",
+          shoringActive: "الجانب الجنوبي الشرقي · 34 كتلة",
           shoringSectioned: "مقطوع",
           shoringOffset: "إزاحة",
           exposureTitle: "انكشاف الطبقات المباشر",
@@ -1456,7 +1491,7 @@
           assembliesTitle: "الأجزاء المعمارية",
           assembliesUnit: "عزل وتأطير",
           btnAll: "الكل",
-          btnCone: "المخروط المدرج",
+          btnCone: "المخروط الناقص",
           btnDrum: "الأسطوانة السفلية",
           btnShoring: "الدعامات الخشبية",
           btnPerimeter: "كتل المحيط",
@@ -1478,16 +1513,16 @@
           manualIdle: "تحكم يدوي · الجولة الآلية خلال {s} ث",
           chapters: [
             "00:00 نظرة عامة",
-            "00:07 القاعدة والدعامات",
+            "00:07 الأسطوانة والأبواب",
             "00:15 مقطع 150°",
             "00:23 تفكيك المداميك",
           ],
           opActions: {
-            surveyFull: "مسح شامل للمعلم الأثري",
-            inspectCourses: "فحص المداميك المدرجة والقمة الهرمية",
-            isolateBaseShoring: "عزل القاعدة والدعامات الخشبية",
-            open150Cutaway: "فتح مقطع عرضي بزاوية 150°",
-            explodeTiers: "تفكيك وفصل المداميك الحجرية",
+            surveyFull: "مسح شامل للمعلم (قطر 58.86 م · ارتفاع 18.50 م)",
+            inspectCourses: "فحص 23 مدماكاً والمنصة العلوية المسطحة 11.40 م",
+            isolateBaseShoring: "عزل الأسطوانة والأبواب الوهمية والدعامات",
+            open150Cutaway: "فتح مقطع 150° · 17 عارضة أرز والحجرة 3.3×1.5 م",
+            explodeTiers: "تفكيك وفصل المداميك الـ 23",
             collapseTiers: "إعادة تجميع المداميك",
             closeCutaway: "إغلاق المقطع العرضي",
             isolatePrefix: "عزل",
@@ -1506,19 +1541,19 @@
           },
           subsystems: {
             "stepped-cone": {
-              shortLabel: "المخروط والقمة",
-              title: "المداميك المدرجة والقمة المثلثة",
-              callout: "المخروط المدرج · 28 مدماكاً والقمة",
+              shortLabel: "المخروط والمنصة",
+              title: "23 مدماكاً ومنصة مسطحة 11.40 م",
+              callout: "23 مدماكاً مدرجاً · منصة مسطحة Ø 11.40 م",
             },
             "base-drum": {
-              shortLabel: "الأسطوانة",
-              title: "الأسطوانة الحجرية السفلية",
-              callout: "الأسطوانة السفلية · قطر 58.86 م",
+              shortLabel: "الأسطوانة والأبواب",
+              title: "الأسطوانة والإفريز و3 أبواب وهمية",
+              callout: "أسطوانة 4.5 م · إفريز مقعر و3 أبواب وهمية",
             },
             "columns-moldings": {
-              shortLabel: "الأعمدة",
-              title: "الأعمدة الدورية والإفريز",
-              callout: "60 عموداً دورياً مدمجاً",
+              shortLabel: "60 عموداً دورياً",
+              title: "60 عموداً دورياً ملساء مدمجة",
+              callout: "60 عموداً دورياً ملساء مدمجة",
             },
             "timber-shoring": {
               shortLabel: "الدعامات",
@@ -1531,9 +1566,9 @@
               callout: "كتل الحجر المتناثرة حول المعلم",
             },
             "interior-cut": {
-              shortLabel: "الداخل",
-              title: "النواة الداخلية / المقطع",
-              callout: "الحجرة الجنائزية والممر الحجري",
+              shortLabel: "الرواق والحجرة",
+              title: "المدخل و17 عارضة أرز والحجرة 3.3×1.5 م",
+              callout: "مدخل 1.6×0.7 م · 17 عارضة أرز · 3.3×1.5 م",
             },
           },
         },
@@ -1543,25 +1578,25 @@
         {
           id: "stepped-cone",
           code: "01",
-          anchor: new THREE.Vector3(-8.5, 16.2, 9.6),
-          camPos: new THREE.Vector3(32, 26, 46),
-          camTarget: new THREE.Vector3(0, 12.2, 0),
+          anchor: new THREE.Vector3(-4.2, 18.5, 4.2),
+          camPos: new THREE.Vector3(34, 27, 46),
+          camTarget: new THREE.Vector3(0, 11.5, 0),
           baseStatusKey: "NOMINAL",
         },
         {
           id: "base-drum",
           code: "02",
-          anchor: new THREE.Vector3(-25.8, 3.0, 14.6),
-          camPos: new THREE.Vector3(-26, 9, 44),
-          camTarget: new THREE.Vector3(-10, 2.5, 6),
+          anchor: new THREE.Vector3(-1.5, 2.3, 29.2),
+          camPos: new THREE.Vector3(-8, 8.5, 46),
+          camTarget: new THREE.Vector3(-1, 2.5, 22),
           baseStatusKey: "NOMINAL",
         },
         {
           id: "columns-moldings",
           code: "03",
-          anchor: new THREE.Vector3(4.5, 4.1, 29.2),
-          camPos: new THREE.Vector3(10, 7.5, 44),
-          camTarget: new THREE.Vector3(2, 3.2, 22),
+          anchor: new THREE.Vector3(-12.5, 3.6, 26.6),
+          camPos: new THREE.Vector3(-16, 7.5, 45),
+          camTarget: new THREE.Vector3(-6, 2.8, 22),
           baseStatusKey: "INTACT",
         },
         {
@@ -1583,16 +1618,16 @@
         {
           id: "interior-cut",
           code: "06",
-          anchor: new THREE.Vector3(2.2, 4.0, 1.2),
-          camPos: new THREE.Vector3(28, 16, 32),
-          camTarget: new THREE.Vector3(2, 4.5, 2),
+          anchor: new THREE.Vector3(8.5, 2.5, 9.2),
+          camPos: new THREE.Vector3(31, 18, 34),
+          camTarget: new THREE.Vector3(5, 3.8, 5),
           baseStatusKey: "ENCLOSED",
         },
       ];
 
       const DEFAULT_VIEW = {
-        pos: new THREE.Vector3(42, 25, 55),
-        target: new THREE.Vector3(0, 7.5, 0),
+        pos: new THREE.Vector3(42, 24, 55),
+        target: new THREE.Vector3(0, 7.0, 0),
       };
 
       // Curated 30-second Inspection Script
@@ -1604,18 +1639,18 @@
           assembly: "all",
           explode: 0.0,
           cutDeg: 0.0,
-          camPos: new THREE.Vector3(42, 25, 55),
-          camTarget: new THREE.Vector3(0, 7.5, 0),
+          camPos: new THREE.Vector3(42, 24, 55),
+          camTarget: new THREE.Vector3(0, 7.0, 0),
         },
         {
           start: 7.5,
           end: 15.0,
           actionKey: "isolateBaseShoring",
-          assembly: "timber-shoring",
-          explode: 0.14,
+          assembly: "base-drum",
+          explode: 0.12,
           cutDeg: 0.0,
-          camPos: new THREE.Vector3(42, 13, 38),
-          camTarget: new THREE.Vector3(16, 4.8, 14),
+          camPos: new THREE.Vector3(16, 10, 48),
+          camTarget: new THREE.Vector3(4, 3.2, 20),
         },
         {
           start: 15.0,
@@ -1624,8 +1659,8 @@
           assembly: "interior-cut",
           explode: 0.0,
           cutDeg: 150.0,
-          camPos: new THREE.Vector3(31, 19, 36),
-          camTarget: new THREE.Vector3(2, 5.6, 2),
+          camPos: new THREE.Vector3(31, 18, 34),
+          camTarget: new THREE.Vector3(5, 3.8, 5),
         },
         {
           start: 23.0,
@@ -1634,8 +1669,8 @@
           assembly: "all",
           explode: 1.0,
           cutDeg: 120.0,
-          camPos: new THREE.Vector3(48, 34, 60),
-          camTarget: new THREE.Vector3(0, 14.0, 0),
+          camPos: new THREE.Vector3(48, 33, 60),
+          camTarget: new THREE.Vector3(0, 12.5, 0),
         },
       ];
 
@@ -2011,6 +2046,20 @@
           roughness: 0.78,
           metalness: 0.04,
         }),
+        cedar: new THREE.MeshStandardMaterial({
+          color: 0x734126,
+          map: timberTex.map,
+          roughness: 0.84,
+          metalness: 0.03,
+        }),
+        falseDoor: new THREE.MeshStandardMaterial({
+          color: 0xd9c2a3,
+          map: sandstoneTex.map,
+          bumpMap: sandstoneTex.bumpMap,
+          bumpScale: 0.08,
+          roughness: 0.88,
+          metalness: 0.02,
+        }),
       };
 
       const disposableResources = [
@@ -2193,42 +2242,50 @@
       }
 
       // -------------------------------------------------------------------------
-      // ASSEMBLY 01: STEPPED CONE COURSES (28 CONCENTRIC ASHLAR TIERS + TRIANGULAR APEX)
+      // ASSEMBLY 01: STEPPED CONE COURSES (23 CONCENTRIC TIERS + 11.40M FLAT APEX)
       // -------------------------------------------------------------------------
       const coneBlockData = [];
       const unitBlockGeo = new THREE.BoxGeometry(1, 1, 1);
       const courseCount = MONUMENT_SPECS.courseCount;
-      const courseHeight = MONUMENT_SPECS.steppedConeHeight / courseCount;
+      const courseHeight = MONUMENT_SPECS.stepHeight;
+      const stepWidth = MONUMENT_SPECS.stepWidth;
       const rngStone = seededRandom(7301);
 
       for (let c = 0; c < courseCount; c++) {
-        const t = c / (courseCount - 1);
-        const radius = THREE.MathUtils.lerp(28.3, MONUMENT_SPECS.summitRadius, t);
-        const y = MONUMENT_SPECS.drumHeight + (c + 0.5) * courseHeight;
+        const rOuter = MONUMENT_SPECS.apexRadius + (courseCount - c) * stepWidth;
+        const depth = Math.min(1.68, rOuter * 0.45) + (rngStone() - 0.5) * 0.1;
+        const radius = rOuter - depth * 0.5;
+        const y = MONUMENT_SPECS.coneBaseY + (c + 0.5) * courseHeight;
         const circumference = 2 * Math.PI * radius;
-        const blockLen = Math.max(0.62, Math.min(1.95, radius * 0.42));
-        const countInRing = Math.max(10, Math.round(circumference / blockLen));
+        const blockLen = Math.max(0.95, Math.min(1.92, radius * 0.34));
+        const countInRing = Math.max(18, Math.round(circumference / blockLen));
         const dTheta = (Math.PI * 2) / countInRing;
         const stagger = (c % 2) * (dTheta * 0.5);
 
         for (let b = 0; b < countInRing; b++) {
           const theta = b * dTheta + stagger;
-          // Authentic weathered missing-stone pockets matching reference photo
+          // Leave opening for the hidden eastern entrance (1.6m x 0.7m) between 3rd & 4th tiers
           if (
-            (c === 14 && b === 8) ||
-            (c === 15 && b === 9) ||
-            (c === 12 && b === 4) ||
+            (c === 2 || c === 3 || c === 4) &&
+            normalizeAngleDiff(theta, MONUMENT_SPECS.cutCenterAngle) < 0.032
+          ) {
+            continue;
+          }
+          // Authentic weathered missing-stone pockets matching reference photos
+          if (
+            (c === 12 && b === 8) ||
+            (c === 13 && b === 9) ||
+            (c === 10 && b === 4) ||
             (c === 4 && b === 17)
           ) {
             continue;
           }
           const arcW = (2 * Math.PI * radius) / countInRing;
-          const width = arcW * 0.975;
-          const depth = Math.min(1.85, radius * 0.72) + (rngStone() - 0.5) * 0.14;
+          const width = arcW * 0.978;
           const height = courseHeight * (0.97 + (rngStone() - 0.5) * 0.04);
-          const rJitter = (rngStone() - 0.5) * (radius < 4 ? 0.04 : 0.14);
-          const tiltZ = (rngStone() - 0.5) * 0.015;
-          const tiltX = (rngStone() - 0.5) * 0.012;
+          const rJitter = (rngStone() - 0.5) * 0.09;
+          const tiltZ = (rngStone() - 0.5) * 0.014;
+          const tiltX = (rngStone() - 0.5) * 0.011;
 
           // Warm limestone/sandstone per-block tint
           const tone = 0.88 + rngStone() * 0.18;
@@ -2271,36 +2328,36 @@
       coneGroup.add(coneInstancedMesh);
       monumentRoot.add(coneGroup);
 
-      // Pointed Triangular Apex / Pyramidion Capstone (segmented into 36 wedges so cutaway slices cleanly)
-      const summitWedges = [];
+      // Flat Circular Stone Apex Platform (11.40 m diameter / 5.70 m radius, segmented for cutaway)
+      const apexWedges = [];
       const wedgeSegments = 36;
-      const summitCapMat = groupMaterials["stepped-cone"];
-      const apexBaseY = MONUMENT_SPECS.drumHeight + MONUMENT_SPECS.steppedConeHeight;
-      const apexCapHeight = MONUMENT_SPECS.apexCapHeight;
+      const wedgeLen = (Math.PI * 2) / wedgeSegments;
+      const apexR = MONUMENT_SPECS.apexRadius; // 5.70 m
+      const apexProfile = [
+        new THREE.Vector2(0.0, 17.92),
+        new THREE.Vector2(apexR, 17.92),
+        new THREE.Vector2(apexR, 18.50),
+        new THREE.Vector2(apexR - 0.25, 18.50),
+        new THREE.Vector2(apexR - 0.28, 18.46),
+        new THREE.Vector2(3.85, 18.46),
+        new THREE.Vector2(3.82, 18.50),
+        new THREE.Vector2(1.95, 18.50),
+        new THREE.Vector2(1.92, 18.46),
+        new THREE.Vector2(0.0, 18.46),
+      ];
       for (let s = 0; s < wedgeSegments; s++) {
-        const aStart = (s / wedgeSegments) * Math.PI * 2;
-        const aLen = (Math.PI * 2) / wedgeSegments;
-        const capGeo = new THREE.CylinderGeometry(
-          0.04,
-          MONUMENT_SPECS.summitRadius + 0.35,
-          apexCapHeight,
-          3,
-          1,
-          false,
-          aStart,
-          aLen * 1.01
-        );
-        const capMesh = new THREE.Mesh(capGeo, summitCapMat);
-        capMesh.position.y = apexBaseY + apexCapHeight * 0.5 - 0.08;
+        const aStart = s * wedgeLen;
+        const capGeo = new THREE.LatheGeometry(apexProfile, 2, aStart, wedgeLen * 1.008);
+        const capMesh = new THREE.Mesh(capGeo, groupMaterials["stepped-cone"]);
         capMesh.castShadow = true;
         capMesh.receiveShadow = true;
         coneGroup.add(capMesh);
-        summitWedges.push({ mesh: capMesh, theta: aStart + aLen * 0.5 });
+        apexWedges.push({ mesh: capMesh, theta: aStart + wedgeLen * 0.5 });
         disposableResources.push(capGeo);
       }
 
       // -------------------------------------------------------------------------
-      // ASSEMBLY 02: CYLINDRICAL BASE DRUM, STEPPED PLINTH & CAVETTO CORNICE
+      // ASSEMBLY 02: CYLINDRICAL BASE DRUM, CAVETTO CORNICE & 3 FALSE DOORS
       // -------------------------------------------------------------------------
       const drumGroup = new THREE.Group();
       monumentRoot.add(drumGroup);
@@ -2309,22 +2366,23 @@
       const drumSegCount = 36;
       const drumSegLen = (Math.PI * 2) / drumSegCount;
 
-      // Lathe profile for base drum + 2-step plinth + Egyptian cavetto cornice
+      // Lathe profile for 58.86m base plinth, 4.50m drum, Egyptian/Punic cavetto cornice & coping
       const drumProfile = [
-        new THREE.Vector2(26.8, 0.0),
-        new THREE.Vector2(30.15, 0.0),
-        new THREE.Vector2(30.15, 0.42),
-        new THREE.Vector2(29.75, 0.42),
-        new THREE.Vector2(29.75, 0.85),
-        new THREE.Vector2(29.15, 0.85),
-        new THREE.Vector2(29.15, 3.68),
-        new THREE.Vector2(29.35, 3.75), // Torus roll
-        new THREE.Vector2(29.22, 3.88),
-        new THREE.Vector2(29.68, 4.18), // Egyptian cavetto flare
-        new THREE.Vector2(29.72, 4.45), // Cornice crown
-        new THREE.Vector2(27.0, 4.45),
-        new THREE.Vector2(26.8, 4.1),
-        new THREE.Vector2(26.8, 0.0),
+        new THREE.Vector2(26.5, 0.0),
+        new THREE.Vector2(29.85, 0.0),
+        new THREE.Vector2(29.85, 0.42),
+        new THREE.Vector2(29.43, 0.42), // 58.86 m outer plinth diameter
+        new THREE.Vector2(29.43, 0.85),
+        new THREE.Vector2(29.10, 0.85),
+        new THREE.Vector2(29.10, 3.70),
+        new THREE.Vector2(29.36, 3.78), // Torus roll molding
+        new THREE.Vector2(29.22, 3.92),
+        new THREE.Vector2(29.68, 4.24), // Egyptian/Punic cavetto flare
+        new THREE.Vector2(29.82, 4.50), // Cavetto cornice crown (4.50 m)
+        new THREE.Vector2(29.02, 4.50),
+        new THREE.Vector2(29.02, 5.16), // Heavy attic coping ledge supporting tier 01
+        new THREE.Vector2(26.5, 5.16),
+        new THREE.Vector2(26.5, 0.0),
       ];
 
       for (let i = 0; i < drumSegCount; i++) {
@@ -2334,30 +2392,80 @@
         wedgeMesh.castShadow = true;
         wedgeMesh.receiveShadow = true;
         drumGroup.add(wedgeMesh);
-        // Note: Three.js LatheGeometry theta=0 starts along +Z and goes toward +X
         const midAngle = phiStart + drumSegLen * 0.5;
         drumWedges.push({ mesh: wedgeMesh, theta: midAngle });
         disposableResources.push(wedgeGeo);
       }
 
+      // 3 Evenly Spaced False Doors (120° apart, centered in intercolumniation bays)
+      const falseDoors = [];
+      const doorBayIndices = [59, 19, 39];
+      const doorRecessGeo = new THREE.BoxGeometry(1.42, 2.38, 0.24);
+      const doorInnerGeo = new THREE.BoxGeometry(0.86, 1.88, 0.12);
+      const doorJambGeo = new THREE.BoxGeometry(0.28, 2.54, 0.34);
+      const doorLintelGeo = new THREE.BoxGeometry(2.14, 0.36, 0.44);
+      const doorSeamGeo = new THREE.BoxGeometry(0.06, 1.82, 0.14);
+
+      doorBayIndices.forEach((bayIdx) => {
+        const theta = ((bayIdx + 0.5) / MONUMENT_SPECS.columnCount) * Math.PI * 2;
+        const doorGrp = new THREE.Group();
+
+        const recess = new THREE.Mesh(doorRecessGeo, groupMaterials.falseDoor);
+        recess.position.set(0, 1.25, 0.04);
+        recess.castShadow = true;
+        recess.receiveShadow = true;
+        doorGrp.add(recess);
+
+        const inner = new THREE.Mesh(doorInnerGeo, groupMaterials.falseDoor);
+        inner.position.set(0, 1.18, -0.02);
+        inner.receiveShadow = true;
+        doorGrp.add(inner);
+
+        const seam = new THREE.Mesh(doorSeamGeo, groupMaterials["base-drum"]);
+        seam.position.set(0, 1.18, 0.02);
+        doorGrp.add(seam);
+
+        const jambL = new THREE.Mesh(doorJambGeo, groupMaterials["base-drum"]);
+        jambL.position.set(-0.84, 1.32, 0.09);
+        jambL.castShadow = true;
+        const jambR = new THREE.Mesh(doorJambGeo, groupMaterials["base-drum"]);
+        jambR.position.set(0.84, 1.32, 0.09);
+        jambR.castShadow = true;
+        doorGrp.add(jambL, jambR);
+
+        const lintel = new THREE.Mesh(doorLintelGeo, groupMaterials["base-drum"]);
+        lintel.position.set(0, 2.66, 0.12);
+        lintel.castShadow = true;
+        doorGrp.add(lintel);
+
+        doorGrp.rotation.y = theta;
+        doorGrp.position.set(Math.sin(theta) * 29.15, 0.85, Math.cos(theta) * 29.15);
+        drumGroup.add(doorGrp);
+        falseDoors.push({ group: doorGrp, theta, baseR: 29.15 });
+      });
+      disposableResources.push(doorRecessGeo, doorInnerGeo, doorJambGeo, doorLintelGeo, doorSeamGeo);
+
       // -------------------------------------------------------------------------
-      // ASSEMBLY 03: 60 ENGAGED DORIC COLUMNS & CAPITALS
+      // ASSEMBLY 03: 60 ENGAGED SMOOTH DORIC COLUMNS & ANNULAR CAPITALS
       // -------------------------------------------------------------------------
       const columnsGroup = new THREE.Group();
       monumentRoot.add(columnsGroup);
 
       const colProfile = [
         new THREE.Vector2(0.0, 0.0),
-        new THREE.Vector2(0.56, 0.0),
-        new THREE.Vector2(0.54, 0.14),
-        new THREE.Vector2(0.47, 0.22),
-        new THREE.Vector2(0.41, 2.38), // Subtle entasis taper
-        new THREE.Vector2(0.56, 2.58), // Doric echinus flare
-        new THREE.Vector2(0.62, 2.66), // Abacus base
-        new THREE.Vector2(0.62, 2.86), // Abacus crown
+        new THREE.Vector2(0.55, 0.0),
+        new THREE.Vector2(0.53, 0.14),
+        new THREE.Vector2(0.47, 0.22), // Smooth unfluted Doric base
+        new THREE.Vector2(0.42, 2.26), // Smooth entasis shaft
+        new THREE.Vector2(0.46, 2.30), // Annular necking ring 1
+        new THREE.Vector2(0.42, 2.34),
+        new THREE.Vector2(0.47, 2.38), // Annular necking ring 2
+        new THREE.Vector2(0.58, 2.58), // Doric echinus flare
+        new THREE.Vector2(0.63, 2.66), // Annular abacus lower
+        new THREE.Vector2(0.63, 2.86), // Annular abacus crown
         new THREE.Vector2(0.0, 2.86),
       ];
-      const colGeo = new THREE.LatheGeometry(colProfile, 14);
+      const colGeo = new THREE.LatheGeometry(colProfile, 20);
       const colInstanced = new THREE.InstancedMesh(
         colGeo,
         groupMaterials["columns-moldings"],
@@ -2370,7 +2478,7 @@
       const columnData = [];
       for (let i = 0; i < MONUMENT_SPECS.columnCount; i++) {
         const theta = (i / MONUMENT_SPECS.columnCount) * Math.PI * 2;
-        columnData.push({ theta, radius: 29.18, y: 0.85 });
+        columnData.push({ theta, radius: 29.14, y: 0.85 });
       }
       columnsGroup.add(colInstanced);
       disposableResources.push(colGeo);
@@ -2383,7 +2491,6 @@
 
       const timberMat = groupMaterials["timber-shoring"];
 
-      // Helper to create beam between two points in local shoring group
       function addTimberBeam(parent, p1, p2, thickness = 0.22) {
         const dir = new THREE.Vector3().subVectors(p2, p1);
         const len = dir.length();
@@ -2398,7 +2505,7 @@
         return mesh;
       }
 
-      // Lower-Right Drum Timber Shoring Bays (matching SE flank in photo)
+      // Lower-Right Drum Timber Shoring Bays (matching SE flank in photos)
       const lowerShoring = new THREE.Group();
       const bayCount = 11;
       const shoringStartAng = 0.14;
@@ -2414,23 +2521,21 @@
         const cz = Math.cos(ang);
 
         const pBaseIn = new THREE.Vector3(sx * innerR, 0.05, cz * innerR);
-        const pTopIn = new THREE.Vector3(sx * innerR, 4.15, cz * innerR);
+        const pTopIn = new THREE.Vector3(sx * innerR, 4.22, cz * innerR);
         const pBaseOut = new THREE.Vector3(sx * outerR, 0.05, cz * outerR);
-        const pMidOut = new THREE.Vector3(sx * (outerR - 0.9), 2.35, cz * (outerR - 0.9));
+        const pMidOut = new THREE.Vector3(sx * (outerR - 0.9), 2.38, cz * (outerR - 0.9));
 
-        // Vertical inner shore + outer raking buttress + ground sleeper + horizontal tie
         addTimberBeam(lowerShoring, pBaseIn, pTopIn, 0.24);
         addTimberBeam(lowerShoring, pBaseOut, pTopIn, 0.24);
         addTimberBeam(lowerShoring, pBaseIn, pBaseOut, 0.22);
         addTimberBeam(
           lowerShoring,
-          new THREE.Vector3(sx * innerR, 2.35, cz * innerR),
+          new THREE.Vector3(sx * innerR, 2.38, cz * innerR),
           pMidOut,
           0.18
         );
 
         if (i > 0) {
-          // Longitudinal horizontal ledgers + diagonal X-braces
           addTimberBeam(lowerShoring, prevTopOuter[i - 1], pTopIn, 0.19);
           addTimberBeam(lowerShoring, prevMidInner[i - 1], pMidOut, 0.17);
           const prevBase = new THREE.Vector3(
@@ -2447,7 +2552,6 @@
         prevMidInner.push(pMidOut);
       }
 
-      // Low timber inspection deck / platform on far right of shoring
       const deckGeo = new THREE.BoxGeometry(5.6, 0.22, 2.8);
       const deckMesh = new THREE.Mesh(deckGeo, timberMat);
       deckMesh.position.set(Math.sin(0.84) * 31.6, 1.15, Math.cos(0.84) * 31.6);
@@ -2458,7 +2562,7 @@
       disposableResources.push(deckGeo);
       shoringGroup.add(lowerShoring);
 
-      // Upper-Right Sloped Protective Timber Boarding Panels on Stepped Cone
+      // Upper-Right Sloped Protective Timber Boarding Panels on 23-tier 30.9° Cone Slope
       const upperBoarding = new THREE.Group();
       function createBoardingPanel(centerTheta, midRadius, midY, width, length, tiltAngle) {
         const panelGrp = new THREE.Group();
@@ -2469,7 +2573,6 @@
         panelGrp.add(plankMesh);
         disposableResources.push(plankGeo);
 
-        // Cross battens
         for (let b = -1; b <= 1; b++) {
           const batGeo = new THREE.BoxGeometry(width * 1.02, 0.24, 0.22);
           const bat = new THREE.Mesh(batGeo, timberMat);
@@ -2486,9 +2589,8 @@
         return panelGrp;
       }
 
-      // Primary large boarding sheet + smaller secondary lower-right boarding sheet (as in photo)
-      upperBoarding.add(createBoardingPanel(0.46, 17.6, 12.1, 4.6, 8.2, 0.64));
-      upperBoarding.add(createBoardingPanel(0.62, 21.8, 8.9, 3.0, 3.6, 0.63));
+      upperBoarding.add(createBoardingPanel(0.46, 17.5, 11.8, 4.6, 7.6, 0.54));
+      upperBoarding.add(createBoardingPanel(0.62, 22.4, 8.8, 3.0, 3.4, 0.54));
       shoringGroup.add(upperBoarding);
 
       // -------------------------------------------------------------------------
@@ -2510,7 +2612,6 @@
       const rngPerim = seededRandom(5509);
       const perimData = [];
       for (let i = 0; i < perimBlockCount; i++) {
-        // Concentrated along foreground arc (-0.55 to +0.85 rad around +Z) plus scattered flanks
         const ang =
           i < 24
             ? THREE.MathUtils.lerp(-0.92, 0.72, i / 23) + (rngPerim() - 0.5) * 0.14
@@ -2544,27 +2645,26 @@
       perimeterGroup.add(perimInstanced);
 
       // -------------------------------------------------------------------------
-      // ASSEMBLY 06: INTERNAL CORE, DYNAMIC CROSS-SECTION FACES, DROMOS & CHAMBER
+      // ASSEMBLY 06: INTERNAL CORE, SECTION FACES, EASTERN ENTRANCE, 17 CEDAR BEAMS & 3.3x1.5M CHAMBER
       // -------------------------------------------------------------------------
       const interiorGroup = new THREE.Group();
       monumentRoot.add(interiorGroup);
 
-      // Stepped internal rubble core strata (segmented by angle so cutaway slices cleanly up to apex)
+      // Stepped internal rubble core strata terminating beneath the 11.40 m flat apex platform
       const coreWedges = [];
       const coreProfile = [
-        new THREE.Vector2(4.2, 0.0),
-        new THREE.Vector2(26.6, 0.0),
-        new THREE.Vector2(26.6, 4.3),
-        new THREE.Vector2(25.2, 4.3),
-        new THREE.Vector2(20.6, 8.2),
+        new THREE.Vector2(3.0, 0.0),
+        new THREE.Vector2(26.4, 0.0),
+        new THREE.Vector2(26.4, 5.0),
+        new THREE.Vector2(25.2, 5.16),
+        new THREE.Vector2(20.6, 8.4),
         new THREE.Vector2(15.2, 11.8),
         new THREE.Vector2(9.6, 15.2),
-        new THREE.Vector2(3.8, 18.4),
-        new THREE.Vector2(0.8, 19.7),
-        new THREE.Vector2(0.0, 20.55),
-        new THREE.Vector2(0.0, 4.2),
-        new THREE.Vector2(4.2, 4.2),
-        new THREE.Vector2(4.2, 0.0),
+        new THREE.Vector2(4.9, 18.34),
+        new THREE.Vector2(0.0, 18.34),
+        new THREE.Vector2(0.0, 3.6),
+        new THREE.Vector2(3.0, 3.6),
+        new THREE.Vector2(3.0, 0.0),
       ];
 
       for (let i = 0; i < drumSegCount; i++) {
@@ -2578,27 +2678,25 @@
         disposableResources.push(cGeo);
       }
 
-      // Dynamic Cutaway Cross-Section Plane Walls (positioned at cutCenter ± cutHalf)
+      // Dynamic Cutaway Cross-Section Plane Walls (23 stepped tiers + flat 11.40m apex plateau)
       const sectionShape = new THREE.Shape();
-      sectionShape.moveTo(4.2, 0.0);
+      sectionShape.moveTo(3.0, 0.0);
       sectionShape.lineTo(29.0, 0.0);
-      sectionShape.lineTo(29.0, 4.45);
+      sectionShape.lineTo(29.0, 4.50);
+      sectionShape.lineTo(28.98, MONUMENT_SPECS.coneBaseY);
       for (let c = 0; c < courseCount; c++) {
-        const t = c / (courseCount - 1);
-        const r = THREE.MathUtils.lerp(28.3, MONUMENT_SPECS.summitRadius, t);
-        const yBot = MONUMENT_SPECS.drumHeight + c * courseHeight;
+        const rOuter = MONUMENT_SPECS.apexRadius + (courseCount - c) * stepWidth;
+        const yBot = MONUMENT_SPECS.coneBaseY + c * courseHeight;
         const yTop = yBot + courseHeight;
-        sectionShape.lineTo(r + 0.35, yBot);
-        sectionShape.lineTo(r + 0.35, yTop);
+        sectionShape.lineTo(rOuter, yBot);
+        sectionShape.lineTo(rOuter, yTop);
       }
-      sectionShape.lineTo(0.04, MONUMENT_SPECS.totalHeight - 0.08);
-      sectionShape.lineTo(0.0, MONUMENT_SPECS.totalHeight - 0.08);
-      sectionShape.lineTo(0.0, 4.1);
-      sectionShape.lineTo(4.2, 4.1);
-      sectionShape.lineTo(4.2, 0.0);
+      sectionShape.lineTo(0.0, MONUMENT_SPECS.totalHeight);
+      sectionShape.lineTo(0.0, 3.5);
+      sectionShape.lineTo(3.0, 3.5);
+      sectionShape.lineTo(3.0, 0.0);
 
       const sectionGeo = new THREE.ShapeGeometry(sectionShape);
-      // Normalize UVs for crisp tiling
       const uvAttr = sectionGeo.attributes.uv;
       for (let i = 0; i < uvAttr.count; i++) {
         uvAttr.setXY(i, uvAttr.getX(i) * 0.04, uvAttr.getY(i) * 0.055);
@@ -2614,74 +2712,175 @@
       interiorGroup.add(sectionWallLeft, sectionWallRight);
       disposableResources.push(sectionGeo);
 
-      // Central Rectangular Sepulchral / Funerary Chamber + Eastern Access Dromos Gallery
+      // Central Rectangular Burial Chamber (3.3 m length x 1.5 m width inner) + Cedar-Beamed Gallery + Eastern Entrance
       const chamberGroup = new THREE.Group();
       const chamberMat = groupMaterials.chamber;
+      const cedarMat = groupMaterials.cedar;
 
-      // Central vault floor + side walls + lintel roof (3.3m x 1.5m inner chamber)
-      const chFloorGeo = new THREE.BoxGeometry(5.6, 0.4, 3.6);
-      const chFloor = new THREE.Mesh(chFloorGeo, chamberMat);
-      chFloor.position.set(0, 0.2, 0);
-      chFloor.receiveShadow = true;
-      chamberGroup.add(chFloor);
-
-      const chWallGeo = new THREE.BoxGeometry(5.6, 2.8, 0.7);
-      const chWallN = new THREE.Mesh(chWallGeo, chamberMat);
-      chWallN.position.set(0, 1.8, -1.45);
-      const chWallS = new THREE.Mesh(chWallGeo, chamberMat);
-      chWallS.position.set(0, 1.8, 1.45);
-      chamberGroup.add(chWallN, chWallS);
-
-      const chBackGeo = new THREE.BoxGeometry(0.8, 2.8, 2.2);
-      const chBack = new THREE.Mesh(chBackGeo, chamberMat);
-      chBack.position.set(-2.4, 1.8, 0);
-      chamberGroup.add(chBack);
-
-      const chRoofGeo = new THREE.BoxGeometry(5.8, 0.75, 3.8);
-      const chRoof = new THREE.Mesh(chRoofGeo, chamberMat);
-      chRoof.position.set(0, 3.55, 0);
-      chRoof.castShadow = true;
-      chamberGroup.add(chRoof);
-
-      // Warm subtle point light inside the funerary chamber when cutaway opens
-      const chamberGlow = new THREE.PointLight(0xffb570, 0.0, 14, 1.5);
-      chamberGlow.position.set(0, 2.2, 0);
-      chamberGroup.add(chamberGlow);
-
-      // Stepped Access Dromos Corridor extending along cutaway orientation
       const dromosAngle = MONUMENT_SPECS.cutCenterAngle;
       const dromosGroup = new THREE.Group();
       dromosGroup.rotation.y = dromosAngle - Math.PI * 0.5;
-      for (let step = 0; step < 12; step++) {
-        const dist = 3.2 + step * 1.95;
-        const stepY = 0.25 + (step > 6 ? (step - 6) * 0.25 : 0);
-        const sFloorGeo = new THREE.BoxGeometry(1.9, 0.35, 2.8);
-        const sFloor = new THREE.Mesh(sFloorGeo, chamberMat);
-        sFloor.position.set(dist, stepY, 0);
-        sFloor.receiveShadow = true;
-        dromosGroup.add(sFloor);
 
-        const orthGeo = new THREE.BoxGeometry(1.85, 2.1, 0.42);
-        const orthL = new THREE.Mesh(orthGeo, chamberMat);
-        orthL.position.set(dist, stepY + 1.2, -1.15);
-        const orthR = new THREE.Mesh(orthGeo, chamberMat);
-        orthR.position.set(dist, stepY + 1.2, 1.15);
-        dromosGroup.add(orthL, orthR);
+      // 1. Central Burial Chamber (exact 3.30 m x 1.50 m inner cavity aligned along dromos axis)
+      const chFloorGeo = new THREE.BoxGeometry(4.5, 0.4, 2.7);
+      const chFloor = new THREE.Mesh(chFloorGeo, chamberMat);
+      chFloor.position.set(0, 0.2, 0);
+      chFloor.receiveShadow = true;
+      dromosGroup.add(chFloor);
 
-        if (step < 10) {
-          const lintelGeo = new THREE.BoxGeometry(1.85, 0.45, 2.9);
-          const lintel = new THREE.Mesh(lintelGeo, chamberMat);
-          lintel.position.set(dist, stepY + 2.45, 0);
-          lintel.castShadow = true;
-          dromosGroup.add(lintel);
-          disposableResources.push(lintelGeo);
-        }
-        disposableResources.push(sFloorGeo, orthGeo);
+      // Western back wall (x = -1.95) & North wall (z = -1.05) full height; South wall (z = +1.05) cutaway low for visibility
+      const chBackGeo = new THREE.BoxGeometry(0.6, 2.35, 2.7);
+      const chBack = new THREE.Mesh(chBackGeo, chamberMat);
+      chBack.position.set(-1.95, 1.57, 0);
+      chBack.castShadow = true;
+      dromosGroup.add(chBack);
+
+      const chWallNGeo = new THREE.BoxGeometry(4.5, 2.35, 0.6);
+      const chWallN = new THREE.Mesh(chWallNGeo, chamberMat);
+      chWallN.position.set(0, 1.57, -1.05);
+      chWallN.castShadow = true;
+      dromosGroup.add(chWallN);
+
+      const chWallSGeo = new THREE.BoxGeometry(4.5, 0.85, 0.6);
+      const chWallS = new THREE.Mesh(chWallSGeo, chamberMat);
+      chWallS.position.set(0, 0.82, 1.05);
+      dromosGroup.add(chWallS);
+
+      // Eastern doorway cheek walls flanking gallery entry (0.95 m opening)
+      const chEastCheekGeo = new THREE.BoxGeometry(0.6, 2.35, 0.88);
+      const chEastL = new THREE.Mesh(chEastCheekGeo, chamberMat);
+      chEastL.position.set(1.95, 1.57, -0.91);
+      const chEastR = new THREE.Mesh(chEastCheekGeo, chamberMat);
+      chEastR.position.set(1.95, 1.57, 0.91);
+      dromosGroup.add(chEastL, chEastR);
+
+      // Partial monolithic chamber roof lintel over rear half so 3.3x1.5m cavity remains inspectable
+      const chRoofGeo = new THREE.BoxGeometry(2.4, 0.48, 2.75);
+      const chRoof = new THREE.Mesh(chRoofGeo, chamberMat);
+      chRoof.position.set(-1.05, 2.98, 0);
+      chRoof.castShadow = true;
+      dromosGroup.add(chRoof);
+
+      // Low carved stone funerary bench inside the 3.3 x 1.5 m chamber
+      const benchGeo = new THREE.BoxGeometry(1.9, 0.36, 1.25);
+      const benchMesh = new THREE.Mesh(benchGeo, chamberMat);
+      benchMesh.position.set(-0.6, 0.58, 0);
+      benchMesh.receiveShadow = true;
+      dromosGroup.add(benchMesh);
+
+      const chamberGlow = new THREE.PointLight(0xffb570, 0.0, 16, 1.4);
+      chamberGlow.position.set(0.5, 2.1, 0);
+      dromosGroup.add(chamberGlow);
+
+      // 2. Narrow Gallery (x: 2.25 .. 17.55 m, 0.95 m inner width) Roofed with 17 Cedar Wood Beams
+      const galLen = 15.3;
+      const galMidX = 2.25 + galLen * 0.5;
+      const galFloorGeo = new THREE.BoxGeometry(galLen, 0.4, 1.85);
+      const galFloor = new THREE.Mesh(galFloorGeo, chamberMat);
+      galFloor.position.set(galMidX, 0.2, 0);
+      galFloor.receiveShadow = true;
+      dromosGroup.add(galFloor);
+
+      const galWallGeo = new THREE.BoxGeometry(galLen, 1.95, 0.38);
+      const galWallN = new THREE.Mesh(galWallGeo, chamberMat);
+      galWallN.position.set(galMidX, 1.375, -0.665);
+      galWallN.receiveShadow = true;
+      const galWallS = new THREE.Mesh(galWallGeo, chamberMat);
+      galWallS.position.set(galMidX, 1.375, 0.665);
+      galWallS.receiveShadow = true;
+      dromosGroup.add(galWallN, galWallS);
+
+      // Exactly 17 Cedar Wood Roof Beams spanning across the gallery ceiling
+      const cedarBeamGeo = new THREE.BoxGeometry(0.42, 0.32, 1.78);
+      const cedarBeams = new THREE.InstancedMesh(
+        cedarBeamGeo,
+        cedarMat,
+        MONUMENT_SPECS.cedarBeamCount
+      );
+      cedarBeams.castShadow = true;
+      cedarBeams.receiveShadow = true;
+      const _beamObj = new THREE.Object3D();
+      for (let i = 0; i < MONUMENT_SPECS.cedarBeamCount; i++) {
+        const bx = 2.68 + i * 0.895;
+        _beamObj.position.set(bx, 2.51, 0);
+        _beamObj.rotation.set(0, 0, 0);
+        _beamObj.scale.set(1, 1, 1);
+        _beamObj.updateMatrix();
+        cedarBeams.setMatrixAt(i, _beamObj.matrix);
       }
+      cedarBeams.instanceMatrix.needsUpdate = true;
+      cedarBeams.computeBoundingSphere();
+      dromosGroup.add(cedarBeams);
+
+      // 3. Descending Staircase (x: 17.55 .. 25.05 m climbing from y = 0.40 m up to y = 6.32 m)
+      const stairCount = 14;
+      const stairGeo = new THREE.BoxGeometry(0.56, 0.42, 0.94);
+      for (let st = 0; st < stairCount; st++) {
+        const sx = 17.82 + st * 0.535;
+        const sy = 0.61 + st * 0.422;
+        const stepMesh = new THREE.Mesh(stairGeo, chamberMat);
+        stepMesh.position.set(sx, sy, 0);
+        stepMesh.castShadow = true;
+        stepMesh.receiveShadow = true;
+        dromosGroup.add(stepMesh);
+      }
+
+      // Stepped side cheek walls enclosing the descending stair flight
+      const stairCheekGeo = new THREE.BoxGeometry(0.58, 1.45, 0.36);
+      for (let st = 0; st < stairCount; st++) {
+        const sx = 17.82 + st * 0.535;
+        const sy = 1.12 + st * 0.422;
+        const cheekN = new THREE.Mesh(stairCheekGeo, chamberMat);
+        cheekN.position.set(sx, sy, -0.65);
+        const cheekS = new THREE.Mesh(stairCheekGeo, chamberMat);
+        cheekS.position.set(sx, sy, 0.65);
+        dromosGroup.add(cheekN, cheekS);
+      }
+
+      // 4. Hidden Eastern Entrance (1.6 m H x 0.7 m W) between the 3rd and 4th stepped tiers (y = 6.32 m)
+      const entryX = 25.38;
+      const entrySillY = MONUMENT_SPECS.coneBaseY + 2 * courseHeight; // 6.32 m (top of 2nd, base of 3rd-4th junction)
+      const entrySillGeo = new THREE.BoxGeometry(1.15, 0.28, 1.54);
+      const entrySill = new THREE.Mesh(entrySillGeo, chamberMat);
+      entrySill.position.set(entryX, entrySillY - 0.14, 0);
+      dromosGroup.add(entrySill);
+
+      // 0.70 m clear width -> jamb inner edges at ±0.35 m
+      const entryJambGeo = new THREE.BoxGeometry(1.05, 1.60, 0.42);
+      const entryJambN = new THREE.Mesh(entryJambGeo, chamberMat);
+      entryJambN.position.set(entryX, entrySillY + 0.80, -0.56);
+      entryJambN.castShadow = true;
+      const entryJambS = new THREE.Mesh(entryJambGeo, chamberMat);
+      entryJambS.position.set(entryX, entrySillY + 0.80, 0.56);
+      entryJambS.castShadow = true;
+      dromosGroup.add(entryJambN, entryJambS);
+
+      const entryLintelGeo = new THREE.BoxGeometry(1.15, 0.40, 1.54);
+      const entryLintel = new THREE.Mesh(entryLintelGeo, chamberMat);
+      entryLintel.position.set(entryX, entrySillY + 1.80, 0);
+      entryLintel.castShadow = true;
+      dromosGroup.add(entryLintel);
 
       chamberGroup.add(dromosGroup);
       interiorGroup.add(chamberGroup);
-      disposableResources.push(unitBlockGeo, chFloorGeo, chWallGeo, chBackGeo, chRoofGeo);
+      disposableResources.push(
+        unitBlockGeo,
+        chFloorGeo,
+        chBackGeo,
+        chWallNGeo,
+        chWallSGeo,
+        chEastCheekGeo,
+        chRoofGeo,
+        benchGeo,
+        galFloorGeo,
+        galWallGeo,
+        cedarBeamGeo,
+        stairGeo,
+        stairCheekGeo,
+        entrySillGeo,
+        entryJambGeo,
+        entryLintelGeo
+      );
 
       // Pre-warm shaders when not on software WebGL
       if (!isSoftwareGl) {
@@ -2742,18 +2941,18 @@
         btnHudToggle: document.getElementById("btn-hud-toggle"),
         langBtns: Array.from(document.querySelectorAll(".lang-btn")),
         telDiameter: document.getElementById("tel-diameter"),
-        telRatio: document.getElementById("tel-ratio"),
-        telCourses: document.getElementById("tel-courses"),
-        telSlope: document.getElementById("tel-slope"),
         telHeight: document.getElementById("tel-height"),
+        telCourses: document.getElementById("tel-courses"),
+        telApex: document.getElementById("tel-apex"),
+        telRatio: document.getElementById("tel-ratio"),
         telWedge: document.getElementById("tel-wedge"),
         loadAshlar: document.getElementById("load-ashlar"),
         loadColumns: document.getElementById("load-columns"),
-        loadPerimeter: document.getElementById("load-perimeter"),
+        loadChamber: document.getElementById("load-chamber"),
         loadShoring: document.getElementById("load-shoring"),
         barAshlar: document.getElementById("bar-ashlar"),
         barColumns: document.getElementById("bar-columns"),
-        barPerimeter: document.getElementById("bar-perimeter"),
+        barChamber: document.getElementById("bar-chamber"),
         barShoring: document.getElementById("bar-shoring"),
         exposureList: document.getElementById("layer-exposure-list"),
         subsystemList: document.getElementById("subsystem-list"),
@@ -2885,23 +3084,24 @@
         document.getElementById("txt-geo-title").textContent = t.geoTitle;
         document.getElementById("txt-geo-unit").textContent = t.geoUnit;
         document.getElementById("txt-lbl-diameter").textContent = t.baseDiameter;
-        document.getElementById("txt-lbl-ratio").textContent = t.bhRatio;
-        document.getElementById("txt-lbl-courses").textContent = t.steppedCourses;
-        document.getElementById("txt-lbl-slope").textContent = t.slopeAngle;
         document.getElementById("txt-lbl-height").textContent = t.currentHeight;
+        document.getElementById("txt-lbl-courses").textContent = t.steppedCourses;
+        document.getElementById("txt-lbl-apex").textContent = t.topPlatform;
+        document.getElementById("txt-lbl-ratio").textContent = t.bhRatio;
         document.getElementById("txt-lbl-wedge").textContent = t.cutawayWedge;
+        document.getElementById("txt-geo-brief").textContent = t.geoBrief;
 
         dom.telDiameter.textContent = `${MONUMENT_SPECS.baseDiameter.toFixed(2)} ${t.unitM}`;
-        dom.telRatio.textContent = `${(MONUMENT_SPECS.baseDiameter / MONUMENT_SPECS.totalHeight).toFixed(2)} : 1`;
         dom.telCourses.textContent = `${MONUMENT_SPECS.courseCount} ${t.unitTiers}`;
-        dom.telSlope.textContent = `${MONUMENT_SPECS.slopeAngleDeg.toFixed(1)}°`;
+        dom.telApex.textContent = `${MONUMENT_SPECS.apexDiameter.toFixed(2)} ${t.unitM}`;
+        dom.telRatio.textContent = `${(MONUMENT_SPECS.baseDiameter / MONUMENT_SPECS.totalHeight).toFixed(2)} : 1`;
 
         document.getElementById("txt-load-title").textContent = t.loadTitle;
         document.getElementById("txt-load-unit").textContent = t.loadUnit;
         document.getElementById("txt-load-ashlar").textContent = t.ashlarCourses;
         document.getElementById("txt-load-columns").textContent = t.doricRing;
-        document.getElementById("txt-load-perimeter").textContent = t.perimeterBlocks;
-        document.getElementById("txt-load-shoring").textContent = t.timberShoring;
+        document.getElementById("txt-load-chamber").textContent = t.chamberGallery;
+        document.getElementById("txt-load-shoring").textContent = t.shoringBlocks;
 
         document.getElementById("txt-exp-title").textContent = t.exposureTitle;
         document.getElementById("txt-exp-unit").textContent = t.exposureUnit;
@@ -3217,16 +3417,15 @@
         }
         coneInstancedMesh.instanceMatrix.needsUpdate = true;
 
-        // Pointed Triangular Apex Capstone Wedges
-        summitWedges.forEach((w) => {
+        // Flat Circular Stone Apex Platform Wedges (11.40 m diameter)
+        apexWedges.forEach((w) => {
           const isCut =
             cutActive && normalizeAngleDiff(w.theta, MONUMENT_SPECS.cutCenterAngle) < cutHalfRad;
           w.mesh.visible = !isCut;
-          w.mesh.position.y =
-            apexBaseY + apexCapHeight * 0.5 - 0.08 + (courseCount + 0.5) * 0.56 * exp;
+          w.mesh.position.y = (courseCount + 0.5) * 0.56 * exp;
         });
 
-        // 02. Base Drum Wedges
+        // 02. Base Drum Wedges & 3 False Doors
         drumWedges.forEach((w) => {
           const isCut =
             cutActive && normalizeAngleDiff(w.theta, MONUMENT_SPECS.cutCenterAngle) < cutHalfRad;
@@ -3239,7 +3438,21 @@
           );
         });
 
-        // 03. 60 Engaged Doric Columns
+        let visibleDoors = 0;
+        falseDoors.forEach((fd) => {
+          const isCut =
+            cutActive && normalizeAngleDiff(fd.theta, MONUMENT_SPECS.cutCenterAngle) < cutHalfRad;
+          fd.group.visible = !isCut;
+          if (!isCut) visibleDoors++;
+          const r = fd.baseR + exp * 1.25;
+          fd.group.position.set(
+            Math.sin(fd.theta) * r,
+            0.85 + exp * 0.35,
+            Math.cos(fd.theta) * r
+          );
+        });
+
+        // 03. 60 Engaged Smooth Doric Columns
         let visibleCols = 0;
         for (let i = 0; i < columnData.length; i++) {
           const col = columnData[i];
@@ -3302,13 +3515,12 @@
         sectionWallLeft.visible = cutActive;
         sectionWallRight.visible = cutActive;
         if (cutActive) {
-          // Shape lies in +X/+Y plane; rotate Y by (theta - PI/2) so +X aligns with (sin(theta), cos(theta))
           sectionWallLeft.rotation.y =
             MONUMENT_SPECS.cutCenterAngle - cutHalfRad - Math.PI * 0.5;
           sectionWallRight.rotation.y =
             MONUMENT_SPECS.cutCenterAngle + cutHalfRad - Math.PI * 0.5;
         }
-        chamberGlow.intensity = cutActive ? THREE.MathUtils.clamp(simState.cutDegCurrent / 120, 0, 1) * 4.5 : 0;
+        chamberGlow.intensity = cutActive ? THREE.MathUtils.clamp(simState.cutDegCurrent / 120, 0, 1) * 5.2 : 0;
 
         // -----------------------------------------------------------------------
         // B. ASSEMBLY ISOLATION & ACCENT EMPHASIS
@@ -3317,7 +3529,9 @@
         const isAll = active === "all";
 
         Object.entries(groupMaterials).forEach(([key, mat]) => {
-          const matId = key === "chamber" ? "interior-cut" : key;
+          let matId = key;
+          if (key === "chamber" || key === "cedar") matId = "interior-cut";
+          else if (key === "falseDoor") matId = "base-drum";
           const isSelected = matId === active;
 
           if (isAll) {
@@ -3329,7 +3543,7 @@
             mat.transparent = false;
             mat.opacity = 1.0;
             mat.emissive.copy(_accentColor);
-            mat.emissiveIntensity = key === "chamber" ? 0.24 : 0.14;
+            mat.emissiveIntensity = key === "chamber" || key === "cedar" ? 0.22 : 0.14;
           } else {
             mat.transparent = true;
             mat.opacity = 0.22;
@@ -3495,21 +3709,25 @@
         dom.telHeight.textContent = `${dynamicHeight.toFixed(2)} ${t.unitM}`;
         dom.telWedge.textContent = `${simState.cutDegCurrent.toFixed(1)}°`;
 
-        // Left Telemetry Card 2: Masonry & Structural Load
+        // Left Telemetry Card 2: Architecture & Interior Spec
         const coneIntegrityPct = Math.round((visibleConeBlocks / coneBlockData.length) * 100);
         dom.loadAshlar.textContent = `${visibleConeBlocks.toLocaleString()} / ${coneBlockData.length.toLocaleString()}`;
         dom.barAshlar.style.width = `${coneIntegrityPct}%`;
         dom.barAshlar.classList.toggle("accent", active === "stepped-cone");
 
-        dom.loadColumns.textContent = `${visibleCols} / ${MONUMENT_SPECS.columnCount} ${t.unitCols}`;
+        dom.loadColumns.textContent = `${visibleCols} ${t.unitCols} · ${visibleDoors}/${MONUMENT_SPECS.falseDoorCount}`;
         dom.barColumns.style.width = `${Math.round((visibleCols / MONUMENT_SPECS.columnCount) * 100)}%`;
         dom.barColumns.classList.toggle(
           "accent",
           active === "columns-moldings" || active === "base-drum"
         );
 
-        dom.loadPerimeter.textContent = `${perimBlockCount} ${t.unitBlks}`;
-        dom.barPerimeter.classList.toggle("accent", active === "perimeter-blocks");
+        const chamberExposure = Math.round(
+          THREE.MathUtils.clamp(20 + (simState.cutDegCurrent / 150) * 80, 0, 100)
+        );
+        dom.loadChamber.textContent = cutActive ? t.chamberOpenShort : t.chamberShort;
+        dom.barChamber.style.width = `${chamberExposure}%`;
+        dom.barChamber.classList.toggle("accent", cutActive || active === "interior-cut");
 
         dom.loadShoring.textContent = shoringHiddenByCut
           ? t.shoringSectioned
