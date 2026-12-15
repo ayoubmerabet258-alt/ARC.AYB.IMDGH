@@ -1,0 +1,6 @@
+{
+  "name": "Medracen M-01 Architectural Teardown Simulator",
+  "description": "Interactive 3D architectural teardown, cutaway cross-section, and structural inspection simulator of the ancient Medracen stepped-cone stone mausoleum.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

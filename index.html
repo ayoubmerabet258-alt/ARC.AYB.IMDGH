@@ -1,0 +1,3687 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Medracen M-01 Architectural Teardown Simulator</title>
+    <meta
+      name="description"
+      content="Interactive 3D architectural teardown, cutaway cross-section, and structural inspection simulator of the ancient Medracen stepped-cone stone mausoleum."
+    />
+    <meta property="og:title" content="Medracen M-01 Architectural Teardown Simulator" />
+    <meta
+      property="og:description"
+      content="Interactive 3D architectural teardown, cutaway cross-section, and structural inspection simulator of the ancient Medracen stepped-cone stone mausoleum."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Three.js r168 + Addons via CDN Import Map -->
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "https://cdn.jsdelivr.net/npm/three@0.168.0/build/three.module.js",
+          "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.168.0/examples/jsm/"
+        }
+      }
+    </script>
+
+    <style>
+      :root {
+        --bg-canvas: #f7f6f2;
+        --surface: rgba(255, 255, 255, 0.94);
+        --surface-muted: #f0eee8;
+        --surface-hover: #e8e5dc;
+        --border: #dcd7cc;
+        --border-strong: #c5beb0;
+        --ink: #191815;
+        --ink-muted: #5c5850;
+        --ink-subtle: #888277;
+        --accent: #e85d1a;
+        --accent-hover: #cf4e10;
+        --accent-soft: rgba(232, 93, 26, 0.11);
+        --accent-border: rgba(232, 93, 26, 0.42);
+        --font-sans: "Plus Jakarta Sans", "Cairo", -apple-system, BlinkMacSystemFont, sans-serif;
+        --font-mono: "IBM Plex Mono", "Cairo", ui-monospace, SFMono-Regular, monospace;
+        --radius-panel: 8px;
+        --radius-control: 5px;
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        background-color: var(--bg-canvas);
+        color: var(--ink);
+        font-family: var(--font-sans);
+        -webkit-font-smoothing: antialiased;
+        user-select: none;
+      }
+
+      /* Full-bleed WebGL Viewport */
+      #viewport-container {
+        position: fixed;
+        inset: 0;
+        width: 100vw;
+        height: 100vh;
+        z-index: 1;
+        background: var(--bg-canvas);
+      }
+
+      #viewport-container canvas {
+        display: block;
+        width: 100%;
+        height: 100%;
+        outline: none;
+      }
+
+      /* WebGL fallback banner */
+      #webgl-fallback {
+        display: none;
+        position: fixed;
+        inset: 0;
+        z-index: 50;
+        align-items: center;
+        justify-content: center;
+        background: var(--bg-canvas);
+        padding: 24px;
+        text-align: center;
+      }
+
+      #webgl-fallback.visible {
+        display: flex;
+      }
+
+      .fallback-box {
+        max-width: 440px;
+        padding: 24px;
+        background: #ffffff;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-panel);
+      }
+
+      /* 3D-Projected Callout Pins Layer */
+      #callout-layer {
+        position: fixed;
+        inset: 0;
+        width: 100vw;
+        height: 100vh;
+        z-index: 10;
+        pointer-events: none;
+        overflow: hidden;
+        transition: opacity 200ms ease;
+      }
+
+      #callout-layer.hidden {
+        opacity: 0;
+      }
+
+      #callout-svg {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+      }
+
+      .callout-pin {
+        position: absolute;
+        transform: translate(0, -50%);
+        pointer-events: auto;
+        cursor: pointer;
+        background: var(--surface);
+        border: 1px solid var(--border-strong);
+        border-radius: 4px;
+        padding: 4px 8px;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-family: var(--font-mono);
+        font-size: 10.5px;
+        line-height: 1.2;
+        color: var(--ink);
+        white-space: nowrap;
+        box-shadow: 0 2px 8px rgba(25, 24, 21, 0.08);
+        transition: border-color 150ms ease, background-color 150ms ease, opacity 150ms ease,
+          transform 150ms ease;
+      }
+
+      .callout-pin:hover {
+        border-color: var(--accent);
+        background: #ffffff;
+      }
+
+      .callout-pin.active {
+        border-color: var(--accent);
+        background: #ffffff;
+        color: var(--accent);
+      }
+
+      .callout-pin.dimmed {
+        opacity: 0.35;
+      }
+
+      .callout-code {
+        font-weight: 600;
+        color: var(--accent);
+      }
+
+      /* Shared Technical Panel Styling (No backdrop-filter over WebGL) */
+      .hud-card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-panel);
+        box-shadow: 0 2px 10px rgba(25, 24, 21, 0.045);
+      }
+
+      .mono {
+        font-family: var(--font-mono);
+        font-variant-numeric: tabular-nums;
+      }
+
+      /* Top Header Bar */
+      #hud-header {
+        position: fixed;
+        top: 12px;
+        left: 12px;
+        right: 12px;
+        z-index: 20;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        padding: 9px 14px;
+        min-height: 50px;
+      }
+
+      .header-brand {
+        display: flex;
+        align-items: baseline;
+        gap: 10px;
+        min-width: 0;
+        flex-wrap: wrap;
+      }
+
+      .brand-code {
+        font-family: var(--font-mono);
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--accent);
+        letter-spacing: 0.04em;
+        white-space: nowrap;
+      }
+
+      .brand-title {
+        font-size: 14px;
+        font-weight: 700;
+        letter-spacing: -0.01em;
+        color: var(--ink);
+        white-space: nowrap;
+      }
+
+      .brand-meta {
+        font-size: 12px;
+        color: var(--ink-muted);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .header-right {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        flex-shrink: 0;
+      }
+
+      .header-telemetry {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        font-family: var(--font-mono);
+        font-size: 11px;
+        color: var(--ink-muted);
+        white-space: nowrap;
+      }
+
+      .header-telemetry .sep {
+        color: var(--border-strong);
+      }
+
+      .header-telemetry strong {
+        color: var(--ink);
+        font-weight: 600;
+      }
+
+      .header-telemetry strong.accent {
+        color: var(--accent);
+      }
+
+      .lang-switch {
+        display: inline-flex;
+        align-items: center;
+        border: 1px solid var(--border-strong);
+        border-radius: var(--radius-control);
+        background: var(--surface-muted);
+        overflow: hidden;
+        flex-shrink: 0;
+      }
+
+      .lang-btn {
+        appearance: none;
+        border: none;
+        border-inline-end: 1px solid var(--border);
+        background: transparent;
+        color: var(--ink-muted);
+        font-family: var(--font-mono);
+        font-size: 10.5px;
+        font-weight: 600;
+        padding: 5px 8px;
+        cursor: pointer;
+        white-space: nowrap;
+        transition: background-color 140ms ease, color 140ms ease;
+      }
+
+      .lang-btn:last-child {
+        border-inline-end: none;
+      }
+
+      .lang-btn:hover {
+        background: var(--surface-hover);
+        color: var(--ink);
+      }
+
+      .lang-btn.active {
+        background: var(--accent);
+        color: #ffffff;
+      }
+
+      .btn-hud-toggle {
+        appearance: none;
+        border: 1px solid var(--border-strong);
+        background: var(--surface-muted);
+        color: var(--ink);
+        font-family: var(--font-mono);
+        font-size: 11px;
+        font-weight: 500;
+        padding: 6px 10px;
+        border-radius: var(--radius-control);
+        cursor: pointer;
+        white-space: nowrap;
+        transition: background-color 150ms ease, border-color 150ms ease;
+      }
+
+      .btn-hud-toggle:hover {
+        background: var(--surface-hover);
+        border-color: var(--ink-muted);
+      }
+
+      .btn-hud-toggle:focus-visible,
+      button:focus-visible,
+      input:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+      }
+
+      /* Left & Right Inspector Columns */
+      .hud-column {
+        position: fixed;
+        top: 72px;
+        bottom: 84px;
+        z-index: 20;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        overflow-y: auto;
+        overflow-x: hidden;
+        scrollbar-width: thin;
+        scrollbar-color: var(--border-strong) transparent;
+        pointer-events: none;
+        transition: transform 220ms cubic-bezier(0.16, 1, 0.3, 1), opacity 200ms ease;
+      }
+
+      .hud-column > * {
+        pointer-events: auto;
+      }
+
+      #hud-left {
+        left: 12px;
+        width: 274px;
+      }
+
+      #hud-right {
+        right: 12px;
+        width: 288px;
+      }
+
+      body.hud-collapsed #hud-left {
+        transform: translateX(-304px);
+        opacity: 0;
+        pointer-events: none;
+      }
+
+      body.hud-collapsed #hud-right {
+        transform: translateX(318px);
+        opacity: 0;
+        pointer-events: none;
+      }
+
+      body.hud-collapsed #hud-left > *,
+      body.hud-collapsed #hud-right > * {
+        pointer-events: none;
+      }
+
+      .panel {
+        padding: 12px 13px;
+      }
+
+      .panel-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        padding-bottom: 8px;
+        margin-bottom: 9px;
+        border-bottom: 1px solid var(--border);
+      }
+
+      .panel-title {
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 0.01em;
+        color: var(--ink);
+      }
+
+      .panel-unit {
+        font-family: var(--font-mono);
+        font-size: 10.5px;
+        color: var(--ink-subtle);
+      }
+
+      /* Telemetry Key-Value Grid */
+      .metric-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px 10px;
+      }
+
+      .metric-item {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+      }
+
+      .metric-label {
+        font-size: 10.5px;
+        color: var(--ink-muted);
+      }
+
+      .metric-val {
+        font-family: var(--font-mono);
+        font-variant-numeric: tabular-nums;
+        font-size: 12.5px;
+        font-weight: 600;
+        color: var(--ink);
+      }
+
+      .metric-val.accent {
+        color: var(--accent);
+      }
+
+      /* Meter Rows */
+      .meter-list {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      .meter-row {
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+      }
+
+      .meter-top {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 8px;
+        font-size: 11px;
+      }
+
+      .meter-name {
+        color: var(--ink-muted);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .meter-readout {
+        font-family: var(--font-mono);
+        font-variant-numeric: tabular-nums;
+        font-size: 11px;
+        font-weight: 600;
+        color: var(--ink);
+        white-space: nowrap;
+      }
+
+      .meter-track {
+        width: 100%;
+        height: 4px;
+        background: var(--surface-muted);
+        border-radius: 2px;
+        overflow: hidden;
+      }
+
+      .meter-fill {
+        height: 100%;
+        background: var(--ink);
+        border-radius: 2px;
+        transition: width 120ms linear, background-color 150ms ease;
+      }
+
+      .meter-fill.accent {
+        background: var(--accent);
+      }
+
+      /* Assemblies Selector Grid */
+      .assembly-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 6px;
+      }
+
+      .ctrl-btn {
+        appearance: none;
+        border: 1px solid var(--border);
+        background: var(--surface-muted);
+        color: var(--ink);
+        font-family: var(--font-mono);
+        font-size: 10.5px;
+        font-weight: 500;
+        padding: 7px 8px;
+        border-radius: var(--radius-control);
+        cursor: pointer;
+        text-align: start;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 6px;
+        transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+      }
+
+      .ctrl-btn:hover {
+        background: var(--surface-hover);
+        border-color: var(--border-strong);
+      }
+
+      .ctrl-btn.active {
+        background: var(--accent-soft);
+        border-color: var(--accent);
+        color: var(--accent);
+        font-weight: 600;
+      }
+
+      .ctrl-btn .indicator-sq {
+        width: 6px;
+        height: 6px;
+        border-radius: 1px;
+        background: var(--border-strong);
+        flex-shrink: 0;
+      }
+
+      .ctrl-btn.active .indicator-sq {
+        background: var(--accent);
+      }
+
+      /* Mode Toggles + Precision Sliders */
+      .mode-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 6px;
+        margin-bottom: 10px;
+      }
+
+      .slider-group {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        padding-top: 8px;
+        border-top: 1px solid var(--border);
+      }
+
+      .slider-row {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+
+      .slider-label-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-size: 11px;
+        color: var(--ink-muted);
+      }
+
+      .slider-label-row span:last-child {
+        font-family: var(--font-mono);
+        font-weight: 600;
+        color: var(--ink);
+      }
+
+      input[type="range"].tech-slider {
+        -webkit-appearance: none;
+        appearance: none;
+        width: 100%;
+        height: 4px;
+        background: var(--surface-muted);
+        border-radius: 2px;
+        cursor: pointer;
+      }
+
+      input[type="range"].tech-slider::-webkit-slider-thumb {
+        -webkit-appearance: none;
+        appearance: none;
+        width: 13px;
+        height: 13px;
+        border-radius: 3px;
+        background: var(--accent);
+        border: 1.5px solid #ffffff;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+        cursor: pointer;
+      }
+
+      input[type="range"].tech-slider::-moz-range-thumb {
+        width: 13px;
+        height: 13px;
+        border-radius: 3px;
+        background: var(--accent);
+        border: 1.5px solid #ffffff;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+        cursor: pointer;
+      }
+
+      /* Subsystems Checklist Rows */
+      .layer-list {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+      }
+
+      .layer-row {
+        appearance: none;
+        width: 100%;
+        border: 1px solid transparent;
+        background: var(--surface-muted);
+        border-radius: var(--radius-control);
+        padding: 7px 9px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        cursor: pointer;
+        text-align: start;
+        transition: background-color 140ms ease, border-color 140ms ease;
+      }
+
+      .layer-row:hover {
+        background: var(--surface-hover);
+      }
+
+      .layer-row.active {
+        background: var(--accent-soft);
+        border-color: var(--accent-border);
+      }
+
+      .layer-row-left {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        min-width: 0;
+      }
+
+      .layer-idx {
+        font-family: var(--font-mono);
+        font-size: 10.5px;
+        font-weight: 600;
+        color: var(--ink-subtle);
+        flex-shrink: 0;
+      }
+
+      .layer-row.active .layer-idx {
+        color: var(--accent);
+      }
+
+      .layer-name {
+        font-size: 11px;
+        font-weight: 600;
+        color: var(--ink);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .layer-status {
+        font-family: var(--font-mono);
+        font-size: 9.5px;
+        font-weight: 600;
+        color: var(--ink-muted);
+        white-space: nowrap;
+        flex-shrink: 0;
+      }
+
+      .layer-row.active .layer-status {
+        color: var(--accent);
+      }
+
+      /* Bottom Timeline & Operation Log Bar */
+      #hud-timeline {
+        position: fixed;
+        bottom: 12px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: min(860px, calc(100vw - 24px));
+        z-index: 20;
+        padding: 10px 14px;
+        display: flex;
+        flex-direction: column;
+        gap: 7px;
+      }
+
+      .timeline-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+
+      .timeline-left {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-width: 0;
+      }
+
+      .btn-play {
+        appearance: none;
+        border: 1px solid var(--border-strong);
+        background: var(--ink);
+        color: #ffffff;
+        font-family: var(--font-mono);
+        font-size: 11px;
+        font-weight: 600;
+        padding: 5px 11px;
+        border-radius: var(--radius-control);
+        cursor: pointer;
+        white-space: nowrap;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        transition: background-color 140ms ease;
+      }
+
+      .btn-play:hover {
+        background: #302e29;
+      }
+
+      .btn-play.playing {
+        background: var(--accent);
+        border-color: var(--accent);
+      }
+
+      .op-log {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        min-width: 0;
+        font-size: 11.5px;
+      }
+
+      .op-kicker {
+        font-family: var(--font-mono);
+        font-size: 10.5px;
+        color: var(--ink-subtle);
+        white-space: nowrap;
+      }
+
+      .op-action {
+        font-family: var(--font-mono);
+        font-weight: 600;
+        color: var(--ink);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .timeline-right {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-family: var(--font-mono);
+        font-size: 11px;
+        color: var(--ink-muted);
+        white-space: nowrap;
+        flex-shrink: 0;
+      }
+
+      .tour-mode-label {
+        color: var(--ink-muted);
+      }
+
+      .tour-mode-label.auto {
+        color: var(--accent);
+        font-weight: 600;
+      }
+
+      /* Scrubber Track + Chapter Markers */
+      .scrubber-wrap {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+
+      .scrubber-markers {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 6px;
+      }
+
+      .chapter-btn {
+        appearance: none;
+        border: none;
+        background: transparent;
+        padding: 0;
+        font-family: var(--font-mono);
+        font-size: 10px;
+        color: var(--ink-subtle);
+        cursor: pointer;
+        white-space: nowrap;
+        transition: color 140ms ease;
+      }
+
+      .chapter-btn:hover,
+      .chapter-btn.active {
+        color: var(--accent);
+        font-weight: 600;
+      }
+
+      @media (max-width: 1180px) {
+        .brand-meta,
+        .header-telemetry {
+          display: none;
+        }
+        #hud-left {
+          width: 244px;
+        }
+        #hud-right {
+          width: 256px;
+        }
+      }
+
+      @media (max-width: 820px) {
+        #hud-left,
+        #hud-right {
+          display: none;
+        }
+        #hud-timeline {
+          padding: 8px 10px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Full-Bleed Three.js Mount -->
+    <div id="viewport-container" aria-label="Medracen 3D Architectural Viewport"></div>
+
+    <!-- WebGL Unavailable Fallback -->
+    <div id="webgl-fallback" role="alert">
+      <div class="fallback-box">
+        <h2 id="txt-fallback-title" style="margin: 0 0 8px; font-size: 16px;">3D Viewport Unavailable</h2>
+        <p id="txt-fallback-desc" style="margin: 0; font-size: 13px; color: var(--ink-muted); line-height: 1.5;">
+          WebGL rendering could not be initialized or lost context. Please enable hardware acceleration or reload the page.
+        </p>
+      </div>
+    </div>
+
+    <!-- 3D-Projected SVG & DOM Callout Overlay -->
+    <div id="callout-layer">
+      <svg id="callout-svg" aria-hidden="true"></svg>
+      <div id="callout-pins"></div>
+    </div>
+
+    <!-- Top Header Bar -->
+    <header id="hud-header" class="hud-card">
+      <div class="header-brand">
+        <span class="brand-code">MEDRACEN / M-01</span>
+        <span class="brand-title" id="txt-brand-title">Stepped Mausoleum Architectural Simulator</span>
+        <span class="brand-meta" id="txt-brand-meta">Numidian Royal Tumulus · Batna, c. 3rd C. BCE · 1:1 Meter Studio Scale</span>
+      </div>
+      <div class="header-right">
+        <div class="header-telemetry">
+          <span><span id="lbl-cam">CAM</span> <strong id="hdr-cam-mode">ORBIT</strong></span>
+          <span class="sep">/</span>
+          <span><span id="lbl-asm">ASM</span> <strong id="hdr-assembly" class="accent">ALL</strong></span>
+          <span class="sep">/</span>
+          <span><span id="lbl-cut">CUT</span> <strong id="hdr-cutaway">0°</strong></span>
+          <span class="sep">/</span>
+          <span><span id="lbl-exp">EXP</span> <strong id="hdr-explode">0%</strong></span>
+          <span class="sep">/</span>
+          <span id="hdr-tour-wrap"><span id="lbl-tour">TOUR</span> <strong id="hdr-tour">STANDBY</strong></span>
+        </div>
+        <div class="lang-switch" role="group" aria-label="Language selector">
+          <button type="button" class="lang-btn active" data-lang="en">EN</button>
+          <button type="button" class="lang-btn" data-lang="fr">FR</button>
+          <button type="button" class="lang-btn" data-lang="ar">AR</button>
+        </div>
+        <button id="btn-hud-toggle" class="btn-hud-toggle" type="button" title="Toggle HUD panels (H)">
+          Hide HUD (H)
+        </button>
+      </div>
+    </header>
+
+    <!-- Left Telemetry Column -->
+    <aside id="hud-left" class="hud-column" aria-label="Architectural Telemetry">
+      <!-- Panel 1: Geometry & Proportions -->
+      <section class="hud-card panel">
+        <div class="panel-header">
+          <span class="panel-title" id="txt-geo-title">Geometry &amp; Proportions</span>
+          <span class="panel-unit" id="txt-geo-unit">METRIC 1:1</span>
+        </div>
+        <div class="metric-grid">
+          <div class="metric-item">
+            <span class="metric-label" id="txt-lbl-diameter">Base Diameter</span>
+            <span class="metric-val" id="tel-diameter">58.86 m</span>
+          </div>
+          <div class="metric-item">
+            <span class="metric-label" id="txt-lbl-ratio">Base / Height Ratio</span>
+            <span class="metric-val" id="tel-ratio">2.82 : 1</span>
+          </div>
+          <div class="metric-item">
+            <span class="metric-label" id="txt-lbl-courses">Stepped Courses</span>
+            <span class="metric-val" id="tel-courses">28 tiers</span>
+          </div>
+          <div class="metric-item">
+            <span class="metric-label" id="txt-lbl-slope">Cone Slope Angle</span>
+            <span class="metric-val" id="tel-slope">30.2°</span>
+          </div>
+          <div class="metric-item">
+            <span class="metric-label" id="txt-lbl-height">Current Envelope H</span>
+            <span class="metric-val accent" id="tel-height">20.90 m</span>
+          </div>
+          <div class="metric-item">
+            <span class="metric-label" id="txt-lbl-wedge">Cutaway Wedge</span>
+            <span class="metric-val accent" id="tel-wedge">0.0°</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Panel 2: Masonry & Structural Load -->
+      <section class="hud-card panel">
+        <div class="panel-header">
+          <span class="panel-title" id="txt-load-title">Masonry &amp; Structural Load</span>
+          <span class="panel-unit" id="txt-load-unit">SURVEY INDEX</span>
+        </div>
+        <div class="meter-list">
+          <div class="meter-row">
+            <div class="meter-top">
+              <span class="meter-name" id="txt-load-ashlar">Dressed Ashlar Courses</span>
+              <span class="meter-readout" id="load-ashlar">1,510 blks</span>
+            </div>
+            <div class="meter-track">
+              <div class="meter-fill" id="bar-ashlar" style="width: 88%;"></div>
+            </div>
+          </div>
+          <div class="meter-row">
+            <div class="meter-top">
+              <span class="meter-name" id="txt-load-columns">Engaged Doric Drum Ring</span>
+              <span class="meter-readout" id="load-columns">60 cols</span>
+            </div>
+            <div class="meter-track">
+              <div class="meter-fill" id="bar-columns" style="width: 74%;"></div>
+            </div>
+          </div>
+          <div class="meter-row">
+            <div class="meter-top">
+              <span class="meter-name" id="txt-load-perimeter">Perimeter Fallen Blocks</span>
+              <span class="meter-readout" id="load-perimeter">34 blks</span>
+            </div>
+            <div class="meter-track">
+              <div class="meter-fill" id="bar-perimeter" style="width: 42%;"></div>
+            </div>
+          </div>
+          <div class="meter-row">
+            <div class="meter-top">
+              <span class="meter-name" id="txt-load-shoring">Timber Shoring &amp; Boarding</span>
+              <span class="meter-readout" id="load-shoring">SE Flank · Active</span>
+            </div>
+            <div class="meter-track">
+              <div class="meter-fill accent" id="bar-shoring" style="width: 66%;"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Panel 3: Layer / Course Inspection Metrics -->
+      <section class="hud-card panel">
+        <div class="panel-header">
+          <span class="panel-title" id="txt-exp-title">Layer Inspection Exposure</span>
+          <span class="panel-unit" id="txt-exp-unit">LIVE %</span>
+        </div>
+        <div class="meter-list" id="layer-exposure-list">
+          <!-- Populated dynamically in sync with updateSimulation -->
+        </div>
+      </section>
+    </aside>
+
+    <!-- Right Control & Inspector Column -->
+    <aside id="hud-right" class="hud-column" aria-label="Assemblies and Teardown Controls">
+      <!-- Panel 1: Assemblies Selector -->
+      <section class="hud-card panel">
+        <div class="panel-header">
+          <span class="panel-title" id="txt-asm-title">Assemblies</span>
+          <span class="panel-unit" id="txt-asm-unit">ISOLATE &amp; FRAME</span>
+        </div>
+        <div class="assembly-grid" id="assembly-buttons">
+          <button type="button" class="ctrl-btn active" data-assembly="all">
+            <span data-asm-label="all">ALL</span><span class="indicator-sq"></span>
+          </button>
+          <button type="button" class="ctrl-btn" data-assembly="stepped-cone">
+            <span data-asm-label="stepped-cone">STEPPED CONE</span><span class="indicator-sq"></span>
+          </button>
+          <button type="button" class="ctrl-btn" data-assembly="base-drum">
+            <span data-asm-label="base-drum">BASE DRUM</span><span class="indicator-sq"></span>
+          </button>
+          <button type="button" class="ctrl-btn" data-assembly="timber-shoring">
+            <span data-asm-label="timber-shoring">SHORING</span><span class="indicator-sq"></span>
+          </button>
+          <button type="button" class="ctrl-btn" data-assembly="perimeter-blocks">
+            <span data-asm-label="perimeter-blocks">PERIMETER BLOCKS</span><span class="indicator-sq"></span>
+          </button>
+          <button type="button" class="ctrl-btn" data-assembly="interior-cut">
+            <span data-asm-label="interior-cut">INTERIOR CUT</span><span class="indicator-sq"></span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Panel 2: Display / Teardown Mode Toggles -->
+      <section class="hud-card panel">
+        <div class="panel-header">
+          <span class="panel-title" id="txt-modes-title">Display &amp; Teardown Modes</span>
+          <span class="panel-unit" id="txt-modes-unit">CONTROLS</span>
+        </div>
+        <div class="mode-grid">
+          <button type="button" id="toggle-labels" class="ctrl-btn active">
+            <span id="txt-mode-labels">LABELS</span><span class="indicator-sq"></span>
+          </button>
+          <button type="button" id="toggle-exploded" class="ctrl-btn">
+            <span id="txt-mode-exploded">EXPLODED</span><span class="indicator-sq"></span>
+          </button>
+          <button type="button" id="toggle-cutaway" class="ctrl-btn">
+            <span id="txt-mode-cutaway">CUTAWAY</span><span class="indicator-sq"></span>
+          </button>
+          <button type="button" id="toggle-turntable" class="ctrl-btn">
+            <span id="txt-mode-turntable">TURNTABLE</span><span class="indicator-sq"></span>
+          </button>
+        </div>
+        <div class="slider-group">
+          <div class="slider-row">
+            <div class="slider-label-row">
+              <span id="txt-slider-explode">Explode Separation</span>
+              <span id="val-explode-slider">0%</span>
+            </div>
+            <input
+              id="slider-explode"
+              class="tech-slider"
+              type="range"
+              min="0"
+              max="100"
+              step="1"
+              value="0"
+              aria-label="Explode Separation Percentage"
+            />
+          </div>
+          <div class="slider-row">
+            <div class="slider-label-row">
+              <span id="txt-slider-cutaway">Cutaway Wedge Angle</span>
+              <span id="val-cutaway-slider">0°</span>
+            </div>
+            <input
+              id="slider-cutaway"
+              class="tech-slider"
+              type="range"
+              min="0"
+              max="180"
+              step="1"
+              value="0"
+              aria-label="Cutaway Wedge Angle Degrees"
+            />
+          </div>
+        </div>
+      </section>
+
+      <!-- Panel 3: Subsystems / Structural Layers Checklist -->
+      <section class="hud-card panel">
+        <div class="panel-header">
+          <span class="panel-title" id="txt-layers-title">Structural Layers</span>
+          <span class="panel-unit" id="txt-layers-unit">6 SUBSYSTEMS</span>
+        </div>
+        <div class="layer-list" id="subsystem-list">
+          <!-- Populated dynamically in sync with updateSimulation -->
+        </div>
+      </section>
+    </aside>
+
+    <!-- Bottom Timeline / Operation Log Bar -->
+    <footer id="hud-timeline" class="hud-card" aria-label="Inspection Timeline">
+      <div class="timeline-top">
+        <div class="timeline-left">
+          <button id="btn-play" class="btn-play" type="button">PLAY TOUR</button>
+          <div class="op-log">
+            <span class="op-kicker" id="txt-op-kicker">OP LOG</span>
+            <span class="op-action" id="op-action-label">SURVEY FULL MONUMENT</span>
+          </div>
+        </div>
+        <div class="timeline-right">
+          <span id="tour-status-text" class="tour-mode-label">MANUAL · IDLE AUTO-TOUR IN 15s</span>
+          <span id="timeline-clock">00:00.0 / 00:30.0</span>
+        </div>
+      </div>
+      <div class="scrubber-wrap">
+        <input
+          id="timeline-scrubber"
+          class="tech-slider"
+          type="range"
+          min="0"
+          max="30"
+          step="0.05"
+          value="0"
+          aria-label="Simulation Timeline Scrubber"
+        />
+        <div class="scrubber-markers">
+          <button type="button" class="chapter-btn active" data-time="0" data-chapter="0">00:00 OVERVIEW</button>
+          <button type="button" class="chapter-btn" data-time="7.5" data-chapter="1">00:07 BASE &amp; SHORING</button>
+          <button type="button" class="chapter-btn" data-time="15" data-chapter="2">00:15 150° CUTAWAY</button>
+          <button type="button" class="chapter-btn" data-time="23" data-chapter="3">00:23 EXPLODE TIERS</button>
+        </div>
+      </div>
+    </footer>
+
+    <script type="module">
+      const [THREE, { OrbitControls }, { RoomEnvironment }] = await Promise.all([
+        import(/* @vite-ignore */ "https://cdn.jsdelivr.net/npm/three@0.168.0/build/three.module.js"),
+        import(/* @vite-ignore */ "https://cdn.jsdelivr.net/npm/three@0.168.0/examples/jsm/controls/OrbitControls.js"),
+        import(/* @vite-ignore */ "https://cdn.jsdelivr.net/npm/three@0.168.0/examples/jsm/environments/RoomEnvironment.js"),
+      ]);
+
+      // =========================================================================
+      // 1. ARCHITECTURAL CONSTANTS, I18N DICTIONARIES & UNIFIED CONFIGURATION
+      // =========================================================================
+      const MONUMENT_SPECS = {
+        baseDiameter: 58.86,
+        baseRadius: 29.43,
+        drumHeight: 4.45,
+        steppedConeHeight: 15.10, // 28 concentric stepped courses
+        apexCapHeight: 1.35, // Pointed triangular pyramidion capstone
+        coneHeight: 16.45,
+        totalHeight: 20.90,
+        courseCount: 28,
+        columnCount: 60,
+        summitRadius: 1.15,
+        slopeAngleDeg: 30.2,
+        cutCenterAngle: Math.PI * 0.24,
+        tourDuration: 30.0,
+        idleAutoTourDelay: 15.0,
+      };
+
+      const I18N = {
+        en: {
+          pageTitle: "Medracen M-01 Architectural Teardown Simulator",
+          fallbackTitle: "3D Viewport Unavailable",
+          fallbackDesc:
+            "WebGL rendering could not be initialized or lost context. Please enable hardware acceleration or reload the page.",
+          brandTitle: "Stepped Mausoleum Architectural Simulator",
+          brandMeta: "Numidian Royal Tumulus · Batna, c. 3rd C. BCE · 1:1 Meter Studio Scale",
+          camLabel: "CAM",
+          asmLabel: "ASM",
+          cutLabel: "CUT",
+          expLabel: "EXP",
+          tourLabel: "TOUR",
+          allLabel: "ALL",
+          camOrbit: "ORBIT",
+          camAutoTour: "AUTO-TOUR",
+          camTurntable: "TURNTABLE",
+          tourPlaying: "PLAYING",
+          tourStandby: "STANDBY",
+          hideHud: "Hide HUD (H)",
+          showHud: "Show HUD (H)",
+          geoTitle: "Geometry & Proportions",
+          geoUnit: "METRIC 1:1",
+          baseDiameter: "Base Diameter",
+          bhRatio: "Base / Height Ratio",
+          steppedCourses: "Stepped Courses",
+          slopeAngle: "Cone Slope Angle",
+          currentHeight: "Current Envelope H",
+          cutawayWedge: "Cutaway Wedge",
+          unitM: "m",
+          unitTiers: "tiers",
+          loadTitle: "Masonry & Structural Load",
+          loadUnit: "SURVEY INDEX",
+          ashlarCourses: "Dressed Ashlar Courses",
+          doricRing: "Engaged Doric Drum Ring",
+          perimeterBlocks: "Perimeter Fallen Blocks",
+          timberShoring: "Timber Shoring & Boarding",
+          unitBlks: "blks",
+          unitCols: "cols",
+          shoringActive: "SE Flank · Active",
+          shoringSectioned: "SECTIONED",
+          shoringOffset: "OFFSET",
+          exposureTitle: "Layer Inspection Exposure",
+          exposureUnit: "LIVE %",
+          assembliesTitle: "Assemblies",
+          assembliesUnit: "ISOLATE & FRAME",
+          btnAll: "ALL",
+          btnCone: "STEPPED CONE",
+          btnDrum: "BASE DRUM",
+          btnShoring: "SHORING",
+          btnPerimeter: "PERIMETER BLOCKS",
+          btnInterior: "INTERIOR CUT",
+          modesTitle: "Display & Teardown Modes",
+          modesUnit: "CONTROLS",
+          btnLabels: "LABELS",
+          btnExploded: "EXPLODED",
+          btnCutaway: "CUTAWAY",
+          btnTurntable: "TURNTABLE",
+          explodeSep: "Explode Separation",
+          cutawayAngle: "Cutaway Wedge Angle",
+          layersTitle: "Structural Layers",
+          layersUnit: "6 SUBSYSTEMS",
+          playTour: "PLAY TOUR",
+          pauseTour: "PAUSE",
+          opLog: "OP LOG",
+          autoTourActive: "AUTO-TOUR ACTIVE · MOVE TO TAKE CONTROL",
+          manualIdle: "MANUAL · AUTO-TOUR IN {s}s",
+          chapters: [
+            "00:00 OVERVIEW",
+            "00:07 BASE & SHORING",
+            "00:15 150° CUTAWAY",
+            "00:23 EXPLODE TIERS",
+          ],
+          opActions: {
+            surveyFull: "SURVEY FULL MONUMENT",
+            inspectCourses: "INSPECT STEPPED COURSES & APEX",
+            isolateBaseShoring: "ISOLATE BASE & SHORING",
+            open150Cutaway: "OPEN 150° CUTAWAY WEDGE",
+            explodeTiers: "EXPLODE MASONRY TIERS",
+            collapseTiers: "COLLAPSE MASONRY TIERS",
+            closeCutaway: "CLOSE CUTAWAY WEDGE",
+            isolatePrefix: "ISOLATE",
+            explodePrefix: "EXPLODE TIERS",
+            cutawayPrefix: "CUTAWAY WEDGE",
+          },
+          statuses: {
+            NOMINAL: "NOMINAL",
+            INTACT: "INTACT",
+            SHORED: "SHORED",
+            DISPLACED: "DISPLACED",
+            ENCLOSED: "ENCLOSED",
+            EXPOSED: "EXPOSED",
+            ISOLATED: "ISOLATED",
+            SEPARATED: "SEPARATED",
+          },
+          subsystems: {
+            "stepped-cone": {
+              shortLabel: "STEPPED CONE",
+              title: "STEPPED CONE & APEX",
+              callout: "STEPPED CONE · 28 TIERS & APEX",
+            },
+            "base-drum": {
+              shortLabel: "BASE DRUM",
+              title: "CYLINDRICAL BASE DRUM",
+              callout: "CYLINDRICAL BASE DRUM · Ø 58.86M",
+            },
+            "columns-moldings": {
+              shortLabel: "COLUMNS",
+              title: "ENGAGED COLUMNS & MOLDINGS",
+              callout: "60 ENGAGED DORIC COLUMNS",
+            },
+            "timber-shoring": {
+              shortLabel: "SHORING",
+              title: "TIMBER SHORING & BOARDING",
+              callout: "TIMBER SHORING & SLOPE BOARDING",
+            },
+            "perimeter-blocks": {
+              shortLabel: "PERIMETER",
+              title: "PERIMETER ASHLAR BLOCKS",
+              callout: "SCATTERED PERIMETER ASHLAR",
+            },
+            "interior-cut": {
+              shortLabel: "INTERIOR CUT",
+              title: "INTERNAL CORE / CROSS-SECTION",
+              callout: "FUNERARY CHAMBER & DROMOS",
+            },
+          },
+        },
+        fr: {
+          pageTitle: "Medracen M-01 — Simulateur Architectural d'Éclaté 3D",
+          fallbackTitle: "Vue 3D indisponible",
+          fallbackDesc:
+            "Le rendu WebGL n'a pas pu être initialisé ou a perdu son contexte. Activez l'accélération matérielle ou rechargez la page.",
+          brandTitle: "Simulateur Architectural du Mausolée à Degrés",
+          brandMeta: "Tumulus Royal Numide · Batna, IIIe s. av. J.-C. · Échelle 1:1 m",
+          camLabel: "CAM",
+          asmLabel: "ENS",
+          cutLabel: "COUPE",
+          expLabel: "ÉCL",
+          tourLabel: "VISITE",
+          allLabel: "TOUT",
+          camOrbit: "ORBITE",
+          camAutoTour: "VISITE AUTO",
+          camTurntable: "PLATEAU",
+          tourPlaying: "LECTURE",
+          tourStandby: "VEILLE",
+          hideHud: "Masquer HUD (H)",
+          showHud: "Afficher HUD (H)",
+          geoTitle: "Géométrie & Proportions",
+          geoUnit: "MÉTRIQUE 1:1",
+          baseDiameter: "Diamètre de base",
+          bhRatio: "Ratio Base / Hauteur",
+          steppedCourses: "Assises à degrés",
+          slopeAngle: "Pente du cône",
+          currentHeight: "Hauteur actuelle H",
+          cutawayWedge: "Angle de coupe",
+          unitM: "m",
+          unitTiers: "assises",
+          loadTitle: "Maçonnerie & Charges",
+          loadUnit: "INDICE RELEVÉ",
+          ashlarCourses: "Assises en pierre de taille",
+          doricRing: "Colonnade dorique engagée",
+          perimeterBlocks: "Blocs épars au périmètre",
+          timberShoring: "Étaiement & platelage bois",
+          unitBlks: "blocs",
+          unitCols: "col.",
+          shoringActive: "Flanc SE · Actif",
+          shoringSectioned: "COUPÉ",
+          shoringOffset: "DÉCALAGE",
+          exposureTitle: "Exposition des Couches",
+          exposureUnit: "DIRECT %",
+          assembliesTitle: "Ensembles",
+          assembliesUnit: "ISOLER & CADRER",
+          btnAll: "TOUT",
+          btnCone: "CÔNE À DEGRÉS",
+          btnDrum: "TAMBOUR BASE",
+          btnShoring: "ÉTAIEMENT",
+          btnPerimeter: "BLOCS PÉRIMÈTRE",
+          btnInterior: "COUPE INTERNE",
+          modesTitle: "Affichage & Démontage",
+          modesUnit: "CONTRÔLES",
+          btnLabels: "ANNOTATIONS",
+          btnExploded: "ÉCLATÉ",
+          btnCutaway: "COUPE",
+          btnTurntable: "ROTATION",
+          explodeSep: "Séparation éclatée",
+          cutawayAngle: "Angle d'ouverture de coupe",
+          layersTitle: "Couches Structurelles",
+          layersUnit: "6 SOUS-SYSTÈMES",
+          playTour: "LANCER VISITE",
+          pauseTour: "PAUSE",
+          opLog: "JOURNAL",
+          autoTourActive: "VISITE AUTO ACTIVE · INTERAGIR POUR REPRENDRE",
+          manualIdle: "MANUEL · VISITE AUTO DANS {s}s",
+          chapters: [
+            "00:00 VUE GLOBALE",
+            "00:07 BASE & ÉTAIEMENT",
+            "00:15 COUPE 150°",
+            "00:23 ÉCLATÉ ASSISES",
+          ],
+          opActions: {
+            surveyFull: "RELEVÉ COMPLET DU MONUMENT",
+            inspectCourses: "INSPECTER LES ASSISES & SOMMET",
+            isolateBaseShoring: "ISOLER LA BASE & L'ÉTAIEMENT",
+            open150Cutaway: "OUVRIR LA COUPE À 150°",
+            explodeTiers: "ÉCLATER LES ASSISES",
+            collapseTiers: "RASSEMBLER LES ASSISES",
+            closeCutaway: "FERMER LA COUPE",
+            isolatePrefix: "ISOLER",
+            explodePrefix: "ÉCLATÉ ASSISES",
+            cutawayPrefix: "COUPE TRANSVERSALE",
+          },
+          statuses: {
+            NOMINAL: "NOMINAL",
+            INTACT: "INTACT",
+            SHORED: "ÉTAYÉ",
+            DISPLACED: "DÉPLACÉ",
+            ENCLOSED: "ENFERMÉ",
+            EXPOSED: "EXPOSÉ",
+            ISOLATED: "ISOLÉ",
+            SEPARATED: "SÉPARÉ",
+          },
+          subsystems: {
+            "stepped-cone": {
+              shortLabel: "CÔNE & SOMMET",
+              title: "ASSISES À DEGRÉS & SOMMET",
+              callout: "CÔNE À DEGRÉS · 28 ASSISES & POINTE",
+            },
+            "base-drum": {
+              shortLabel: "TAMBOUR",
+              title: "TAMBOUR CYLINDRIQUE DE BASE",
+              callout: "TAMBOUR DE BASE · Ø 58,86 M",
+            },
+            "columns-moldings": {
+              shortLabel: "COLONNES",
+              title: "COLONNES ENGAGÉES & CORNICHE",
+              callout: "60 COLONNES DORIQUES ENGAGÉES",
+            },
+            "timber-shoring": {
+              shortLabel: "ÉTAIEMENT",
+              title: "ÉTAIEMENT & PLATELAGE BOIS",
+              callout: "ÉTAIEMENT BOIS & BARDAGE PENTE",
+            },
+            "perimeter-blocks": {
+              shortLabel: "PÉRIMÈTRE",
+              title: "BLOCS DE TAILLE PÉRIPHÉRIQUES",
+              callout: "BLOCS ÉPARS AU PÉRIMÈTRE",
+            },
+            "interior-cut": {
+              shortLabel: "INTÉRIEUR",
+              title: "NOYAU INTERNE / COUPE",
+              callout: "CHAMBRE FUNÉRAIRE & DROMOS",
+            },
+          },
+        },
+        ar: {
+          pageTitle: "إيمدغاسن M-01 — محاكي التفكيك والفحص المعماري ثلاثي الأبعاد",
+          fallbackTitle: "العرض ثلاثي الأبعاد غير متاح",
+          fallbackDesc:
+            "تعذر تهيئة WebGL أو فُقد السياق الرسومي. يرجى تفعيل تسريع الأجهزة أو إعادة تحميل الصفحة.",
+          brandTitle: "محاكي التفكيك المعماري للضريح المدرج",
+          brandMeta: "ضريح ملكي نوميدي · باتنة، القرن 3 ق.م · مقياس استوديو 1:1 م",
+          camLabel: "كاميرا",
+          asmLabel: "مكوّن",
+          cutLabel: "قطع",
+          expLabel: "تفكيك",
+          tourLabel: "جولة",
+          allLabel: "الكل",
+          camOrbit: "مداري",
+          camAutoTour: "جولة آلية",
+          camTurntable: "دوران",
+          tourPlaying: "قيد التشغيل",
+          tourStandby: "استعداد",
+          hideHud: "إخفاء الواجهة (H)",
+          showHud: "إظهار الواجهة (H)",
+          geoTitle: "الهندسة والأبعاد",
+          geoUnit: "متري 1:1",
+          baseDiameter: "قطر القاعدة",
+          bhRatio: "نسبة القاعدة / الارتفاع",
+          steppedCourses: "المداميك المدرجة",
+          slopeAngle: "زاوية ميل المخروط",
+          currentHeight: "الارتفاع الحالي",
+          cutawayWedge: "زاوية القطع",
+          unitM: "م",
+          unitTiers: "مدماك",
+          loadTitle: "البناء والأحمال الإنشائية",
+          loadUnit: "مؤشر المسح",
+          ashlarCourses: "مداميك الحجر المنحوت",
+          doricRing: "الأعمدة الدورية المدمجة",
+          perimeterBlocks: "الكتل الحجرية المتناثرة",
+          timberShoring: "الدعامات والألواح الخشبية",
+          unitBlks: "كتلة",
+          unitCols: "عمود",
+          shoringActive: "الجانب الجنوبي الشرقي · نشط",
+          shoringSectioned: "مقطوع",
+          shoringOffset: "إزاحة",
+          exposureTitle: "انكشاف الطبقات المباشر",
+          exposureUnit: "مباشر %",
+          assembliesTitle: "الأجزاء المعمارية",
+          assembliesUnit: "عزل وتأطير",
+          btnAll: "الكل",
+          btnCone: "المخروط المدرج",
+          btnDrum: "الأسطوانة السفلية",
+          btnShoring: "الدعامات الخشبية",
+          btnPerimeter: "كتل المحيط",
+          btnInterior: "المقطع الداخلي",
+          modesTitle: "أوضاع العرض والتفكيك",
+          modesUnit: "التحكم",
+          btnLabels: "التسميات",
+          btnExploded: "تفكيك متفجر",
+          btnCutaway: "مقطع عرضي",
+          btnTurntable: "دوران ذاتي",
+          explodeSep: "نسبة فصل الطبقات",
+          cutawayAngle: "زاوية فتح المقطع",
+          layersTitle: "الطبقات الإنشائية",
+          layersUnit: "6 أنظمة فرعية",
+          playTour: "تشغيل الجولة",
+          pauseTour: "إيقاف مؤقت",
+          opLog: "سجل العمليات",
+          autoTourActive: "الجولة الآلية نشطة · حرّك المشهد للتحكم اليدوي",
+          manualIdle: "تحكم يدوي · الجولة الآلية خلال {s} ث",
+          chapters: [
+            "00:00 نظرة عامة",
+            "00:07 القاعدة والدعامات",
+            "00:15 مقطع 150°",
+            "00:23 تفكيك المداميك",
+          ],
+          opActions: {
+            surveyFull: "مسح شامل للمعلم الأثري",
+            inspectCourses: "فحص المداميك المدرجة والقمة الهرمية",
+            isolateBaseShoring: "عزل القاعدة والدعامات الخشبية",
+            open150Cutaway: "فتح مقطع عرضي بزاوية 150°",
+            explodeTiers: "تفكيك وفصل المداميك الحجرية",
+            collapseTiers: "إعادة تجميع المداميك",
+            closeCutaway: "إغلاق المقطع العرضي",
+            isolatePrefix: "عزل",
+            explodePrefix: "تفكيك الطبقات",
+            cutawayPrefix: "زاوية القطع",
+          },
+          statuses: {
+            NOMINAL: "مستقر",
+            INTACT: "سليم",
+            SHORED: "مدعّم",
+            DISPLACED: "مبعثر",
+            ENCLOSED: "مغلق",
+            EXPOSED: "مكشوف",
+            ISOLATED: "معزول",
+            SEPARATED: "مفصول",
+          },
+          subsystems: {
+            "stepped-cone": {
+              shortLabel: "المخروط والقمة",
+              title: "المداميك المدرجة والقمة المثلثة",
+              callout: "المخروط المدرج · 28 مدماكاً والقمة",
+            },
+            "base-drum": {
+              shortLabel: "الأسطوانة",
+              title: "الأسطوانة الحجرية السفلية",
+              callout: "الأسطوانة السفلية · قطر 58.86 م",
+            },
+            "columns-moldings": {
+              shortLabel: "الأعمدة",
+              title: "الأعمدة الدورية والإفريز",
+              callout: "60 عموداً دورياً مدمجاً",
+            },
+            "timber-shoring": {
+              shortLabel: "الدعامات",
+              title: "الدعامات والألواح الخشبية",
+              callout: "الدعامات والألواح الواقية الخشبية",
+            },
+            "perimeter-blocks": {
+              shortLabel: "المحيط",
+              title: "كتل الحجر المنحوت المحيطية",
+              callout: "كتل الحجر المتناثرة حول المعلم",
+            },
+            "interior-cut": {
+              shortLabel: "الداخل",
+              title: "النواة الداخلية / المقطع",
+              callout: "الحجرة الجنائزية والممر الحجري",
+            },
+          },
+        },
+      };
+
+      const SUBSYSTEMS = [
+        {
+          id: "stepped-cone",
+          code: "01",
+          anchor: new THREE.Vector3(-8.5, 16.2, 9.6),
+          camPos: new THREE.Vector3(32, 26, 46),
+          camTarget: new THREE.Vector3(0, 12.2, 0),
+          baseStatusKey: "NOMINAL",
+        },
+        {
+          id: "base-drum",
+          code: "02",
+          anchor: new THREE.Vector3(-25.8, 3.0, 14.6),
+          camPos: new THREE.Vector3(-26, 9, 44),
+          camTarget: new THREE.Vector3(-10, 2.5, 6),
+          baseStatusKey: "NOMINAL",
+        },
+        {
+          id: "columns-moldings",
+          code: "03",
+          anchor: new THREE.Vector3(4.5, 4.1, 29.2),
+          camPos: new THREE.Vector3(10, 7.5, 44),
+          camTarget: new THREE.Vector3(2, 3.2, 22),
+          baseStatusKey: "INTACT",
+        },
+        {
+          id: "timber-shoring",
+          code: "04",
+          anchor: new THREE.Vector3(23.5, 3.4, 21.8),
+          camPos: new THREE.Vector3(40, 12, 36),
+          camTarget: new THREE.Vector3(19, 5.2, 16),
+          baseStatusKey: "SHORED",
+        },
+        {
+          id: "perimeter-blocks",
+          code: "05",
+          anchor: new THREE.Vector3(-12.0, 1.3, 36.0),
+          camPos: new THREE.Vector3(-8, 16, 56),
+          camTarget: new THREE.Vector3(-4, 1.5, 28),
+          baseStatusKey: "DISPLACED",
+        },
+        {
+          id: "interior-cut",
+          code: "06",
+          anchor: new THREE.Vector3(2.2, 4.0, 1.2),
+          camPos: new THREE.Vector3(28, 16, 32),
+          camTarget: new THREE.Vector3(2, 4.5, 2),
+          baseStatusKey: "ENCLOSED",
+        },
+      ];
+
+      const DEFAULT_VIEW = {
+        pos: new THREE.Vector3(42, 25, 55),
+        target: new THREE.Vector3(0, 7.5, 0),
+      };
+
+      // Curated 30-second Inspection Script
+      const TOUR_CHAPTERS = [
+        {
+          start: 0.0,
+          end: 7.5,
+          actionKey: "inspectCourses",
+          assembly: "all",
+          explode: 0.0,
+          cutDeg: 0.0,
+          camPos: new THREE.Vector3(42, 25, 55),
+          camTarget: new THREE.Vector3(0, 7.5, 0),
+        },
+        {
+          start: 7.5,
+          end: 15.0,
+          actionKey: "isolateBaseShoring",
+          assembly: "timber-shoring",
+          explode: 0.14,
+          cutDeg: 0.0,
+          camPos: new THREE.Vector3(42, 13, 38),
+          camTarget: new THREE.Vector3(16, 4.8, 14),
+        },
+        {
+          start: 15.0,
+          end: 23.0,
+          actionKey: "open150Cutaway",
+          assembly: "interior-cut",
+          explode: 0.0,
+          cutDeg: 150.0,
+          camPos: new THREE.Vector3(31, 19, 36),
+          camTarget: new THREE.Vector3(2, 5.6, 2),
+        },
+        {
+          start: 23.0,
+          end: 30.0,
+          actionKey: "explodeTiers",
+          assembly: "all",
+          explode: 1.0,
+          cutDeg: 120.0,
+          camPos: new THREE.Vector3(48, 34, 60),
+          camTarget: new THREE.Vector3(0, 14.0, 0),
+        },
+      ];
+
+      // =========================================================================
+      // 2. SOFTWARE-WEBGL GUARD, RENDERER, SCENE, LIGHTING & ENVIRONMENT
+      // =========================================================================
+      const container = document.getElementById("viewport-container");
+      const fallbackEl = document.getElementById("webgl-fallback");
+
+      const isSoftwareGl = (() => {
+        try {
+          const probeCanvas = document.createElement("canvas");
+          const gl = probeCanvas.getContext("webgl2");
+          if (!gl) return true;
+          const ext = gl.getExtension("WEBGL_debug_renderer_info");
+          const param = ext ? ext.UNMASKED_RENDERER_WEBGL : gl.RENDERER;
+          const gpu = String(gl.getParameter(param));
+          gl.getExtension("WEBGL_lose_context")?.loseContext();
+          return /SwiftShader|llvmpipe|softpipe|Software|Basic Render/i.test(gpu);
+        } catch {
+          return true;
+        }
+      })();
+
+      let renderer;
+      try {
+        renderer = new THREE.WebGLRenderer({
+          antialias: !isSoftwareGl,
+          powerPreference: "high-performance",
+        });
+      } catch {
+        fallbackEl.classList.add("visible");
+        throw new Error("WebGLRenderer initialization failed");
+      }
+
+      renderer.outputColorSpace = THREE.SRGBColorSpace;
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.04;
+      renderer.setPixelRatio(isSoftwareGl ? 1 : Math.min(window.devicePixelRatio, 2));
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.shadowMap.enabled = !isSoftwareGl;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      container.appendChild(renderer.domElement);
+
+      renderer.domElement.addEventListener("webglcontextlost", (e) => {
+        e.preventDefault();
+        fallbackEl.classList.add("visible");
+      });
+      renderer.domElement.addEventListener("webglcontextrestored", () => {
+        fallbackEl.classList.remove("visible");
+      });
+
+      const scene = new THREE.Scene();
+      const BG_COLOR = 0xf7f6f2;
+      scene.background = new THREE.Color(BG_COLOR);
+      scene.fog = new THREE.Fog(BG_COLOR, 115, 250);
+
+      // Studio PBR Environment Reflection
+      const pmremGenerator = new THREE.PMREMGenerator(renderer);
+      const roomEnv = new RoomEnvironment();
+      scene.environment = pmremGenerator.fromScene(roomEnv, 0.04).texture;
+      scene.environmentIntensity = 0.42;
+      roomEnv.dispose();
+      pmremGenerator.dispose();
+
+      // Perspective Camera + OrbitControls
+      const camera = new THREE.PerspectiveCamera(
+        40,
+        window.innerWidth / window.innerHeight,
+        0.5,
+        450
+      );
+      camera.position.copy(DEFAULT_VIEW.pos);
+
+      const controls = new OrbitControls(camera, renderer.domElement);
+      controls.target.copy(DEFAULT_VIEW.target);
+      controls.enableDamping = !isSoftwareGl;
+      controls.dampingFactor = 0.06;
+      controls.minDistance = 18;
+      controls.maxDistance = 135;
+      controls.minPolarAngle = 0.12;
+      controls.maxPolarAngle = Math.PI * 0.485;
+      controls.update();
+
+      // Balanced 3-Point Architectural Studio Lighting
+      const hemiLight = new THREE.HemisphereLight(0xeaf0f7, 0xd8cdb8, 0.65);
+      hemiLight.position.set(0, 60, 0);
+      scene.add(hemiLight);
+
+      const keyLight = new THREE.DirectionalLight(0xfff1dc, 2.05);
+      keyLight.position.set(48, 62, 42);
+      keyLight.castShadow = !isSoftwareGl;
+      keyLight.shadow.mapSize.set(2048, 2048);
+      keyLight.shadow.camera.near = 10;
+      keyLight.shadow.camera.far = 175;
+      const d = 48;
+      keyLight.shadow.camera.left = -d;
+      keyLight.shadow.camera.right = d;
+      keyLight.shadow.camera.top = d;
+      keyLight.shadow.camera.bottom = -d;
+      keyLight.shadow.bias = -0.0005;
+      keyLight.shadow.normalBias = 0.025;
+      scene.add(keyLight);
+
+      const rimLight = new THREE.DirectionalLight(0xdbe8f8, 0.72);
+      rimLight.position.set(-55, 28, -42);
+      scene.add(rimLight);
+
+      // =========================================================================
+      // 3. PROCEDURAL CANVAS TEXTURES (STONE, RUBBLE CORE, TIMBER, CONTACT SHADOW)
+      // =========================================================================
+      const maxAniso = renderer.capabilities.getMaxAnisotropy();
+
+      function seededRandom(seed) {
+        let s = seed % 2147483647;
+        if (s <= 0) s += 2147483646;
+        return () => {
+          s = (s * 16807) % 2147483647;
+          return (s - 1) / 2147483646;
+        };
+      }
+
+      function createSandstoneTextures() {
+        const size = 512;
+        const albedoCanvas = document.createElement("canvas");
+        albedoCanvas.width = size;
+        albedoCanvas.height = size;
+        const ctx = albedoCanvas.getContext("2d");
+
+        const bumpCanvas = document.createElement("canvas");
+        bumpCanvas.width = size;
+        bumpCanvas.height = size;
+        const bctx = bumpCanvas.getContext("2d");
+
+        const rng = seededRandom(4021);
+        ctx.fillStyle = "#c9b38f";
+        ctx.fillRect(0, 0, size, size);
+        bctx.fillStyle = "#808080";
+        bctx.fillRect(0, 0, size, size);
+
+        // Sedimentary horizontal mineral striations + mottling
+        for (let i = 0; i < 420; i++) {
+          const y = rng() * size;
+          const h = 1 + rng() * 5;
+          const warm = rng();
+          ctx.fillStyle =
+            warm > 0.5
+              ? `rgba(182, 152, 112, ${0.05 + rng() * 0.12})`
+              : `rgba(222, 204, 174, ${0.05 + rng() * 0.12})`;
+          ctx.fillRect(0, y, size, h);
+
+          const gVal = Math.floor(110 + rng() * 35);
+          bctx.fillStyle = `rgba(${gVal},${gVal},${gVal},0.16)`;
+          bctx.fillRect(0, y, size, h);
+        }
+
+        // Micro mineral grain & pitting
+        for (let i = 0; i < 6500; i++) {
+          const x = rng() * size;
+          const y = rng() * size;
+          const r = 0.8 + rng() * 2.4;
+          const dark = rng() > 0.45;
+          ctx.fillStyle = dark
+            ? `rgba(98, 79, 54, ${0.06 + rng() * 0.14})`
+            : `rgba(242, 232, 212, ${0.06 + rng() * 0.12})`;
+          ctx.fillRect(x, y, r, r);
+
+          const bv = dark ? 70 : 185;
+          bctx.fillStyle = `rgba(${bv},${bv},${bv},0.22)`;
+          bctx.fillRect(x, y, r, r);
+        }
+
+        // Subtle dressed block chisel border shading
+        ctx.strokeStyle = "rgba(85, 68, 46, 0.28)";
+        ctx.lineWidth = 6;
+        ctx.strokeRect(3, 3, size - 6, size - 6);
+
+        bctx.strokeStyle = "rgba(40, 40, 40, 0.45)";
+        bctx.lineWidth = 8;
+        bctx.strokeRect(4, 4, size - 8, size - 8);
+
+        const map = new THREE.CanvasTexture(albedoCanvas);
+        map.colorSpace = THREE.SRGBColorSpace;
+        map.wrapS = THREE.RepeatWrapping;
+        map.wrapT = THREE.RepeatWrapping;
+        map.anisotropy = maxAniso;
+
+        const bumpMap = new THREE.CanvasTexture(bumpCanvas);
+        bumpMap.wrapS = THREE.RepeatWrapping;
+        bumpMap.wrapT = THREE.RepeatWrapping;
+        bumpMap.anisotropy = maxAniso;
+
+        return { map, bumpMap };
+      }
+
+      function createCoreRubbleTextures() {
+        const size = 512;
+        const c = document.createElement("canvas");
+        c.width = size;
+        c.height = size;
+        const ctx = c.getContext("2d");
+
+        const bc = document.createElement("canvas");
+        bc.width = size;
+        bc.height = size;
+        const bctx = bc.getContext("2d");
+
+        const rng = seededRandom(8817);
+        ctx.fillStyle = "#9c9488";
+        ctx.fillRect(0, 0, size, size);
+        bctx.fillStyle = "#6c6c6c";
+        bctx.fillRect(0, 0, size, size);
+
+        // Layered rubble courses and lime mortar pockets
+        for (let row = 0; row < 16; row++) {
+          const yBase = (row / 16) * size;
+          const rowH = size / 16;
+          let x = -10;
+          while (x < size) {
+            const w = 18 + rng() * 34;
+            const h = rowH * (0.72 + rng() * 0.22);
+            const shade = Math.floor(136 + rng() * 44);
+            ctx.fillStyle = `rgb(${shade + 8}, ${shade}, ${shade - 10})`;
+            ctx.fillRect(x + 2, yBase + 2, w - 3, h - 3);
+
+            const bShade = Math.floor(135 + rng() * 75);
+            bctx.fillStyle = `rgb(${bShade},${bShade},${bShade})`;
+            bctx.fillRect(x + 2, yBase + 2, w - 3, h - 3);
+            x += w;
+          }
+        }
+
+        const map = new THREE.CanvasTexture(c);
+        map.colorSpace = THREE.SRGBColorSpace;
+        map.wrapS = THREE.RepeatWrapping;
+        map.wrapT = THREE.RepeatWrapping;
+        map.repeat.set(2.5, 2.5);
+        map.anisotropy = maxAniso;
+
+        const bumpMap = new THREE.CanvasTexture(bc);
+        bumpMap.wrapS = THREE.RepeatWrapping;
+        bumpMap.wrapT = THREE.RepeatWrapping;
+        bumpMap.repeat.set(2.5, 2.5);
+        bumpMap.anisotropy = maxAniso;
+
+        return { map, bumpMap };
+      }
+
+      function createTimberTextures() {
+        const size = 256;
+        const c = document.createElement("canvas");
+        c.width = size;
+        c.height = size;
+        const ctx = c.getContext("2d");
+        const rng = seededRandom(1193);
+
+        ctx.fillStyle = "#b5966d";
+        ctx.fillRect(0, 0, size, size);
+
+        for (let i = 0; i < 180; i++) {
+          const x = rng() * size;
+          const w = 1 + rng() * 2.5;
+          ctx.fillStyle =
+            rng() > 0.5
+              ? `rgba(128, 98, 62, ${0.08 + rng() * 0.16})`
+              : `rgba(206, 182, 146, ${0.08 + rng() * 0.14})`;
+          ctx.fillRect(x, 0, w, size);
+        }
+
+        // Plank seams
+        ctx.strokeStyle = "rgba(74, 56, 36, 0.35)";
+        ctx.lineWidth = 2;
+        for (let p = 0; p < 4; p++) {
+          const px = (p / 4) * size;
+          ctx.beginPath();
+          ctx.moveTo(px, 0);
+          ctx.lineTo(px, size);
+          ctx.stroke();
+        }
+
+        const map = new THREE.CanvasTexture(c);
+        map.colorSpace = THREE.SRGBColorSpace;
+        map.wrapS = THREE.RepeatWrapping;
+        map.wrapT = THREE.RepeatWrapping;
+        map.anisotropy = maxAniso;
+        return { map };
+      }
+
+      function createContactShadowTexture() {
+        const size = 256;
+        const c = document.createElement("canvas");
+        c.width = size;
+        c.height = size;
+        const ctx = c.getContext("2d");
+        const grad = ctx.createRadialGradient(
+          size / 2,
+          size / 2,
+          size * 0.12,
+          size / 2,
+          size / 2,
+          size * 0.5
+        );
+        grad.addColorStop(0, "rgba(25, 22, 18, 0.55)");
+        grad.addColorStop(0.58, "rgba(25, 22, 18, 0.34)");
+        grad.addColorStop(0.84, "rgba(25, 22, 18, 0.1)");
+        grad.addColorStop(1, "rgba(25, 22, 18, 0.0)");
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, size, size);
+        const tex = new THREE.CanvasTexture(c);
+        tex.colorSpace = THREE.SRGBColorSpace;
+        return tex;
+      }
+
+      const sandstoneTex = createSandstoneTextures();
+      const rubbleTex = createCoreRubbleTextures();
+      const timberTex = createTimberTextures();
+      const contactShadowTex = createContactShadowTexture();
+
+      // =========================================================================
+      // 4. DEDICATED GROUP MATERIALS (FOR CLEAN ISOLATION & HIGHLIGHTING)
+      // =========================================================================
+      const groupMaterials = {
+        "stepped-cone": new THREE.MeshStandardMaterial({
+          color: 0xffffff,
+          map: sandstoneTex.map,
+          bumpMap: sandstoneTex.bumpMap,
+          bumpScale: 0.08,
+          roughness: 0.88,
+          metalness: 0.02,
+        }),
+        "base-drum": new THREE.MeshStandardMaterial({
+          color: 0xf2e8d9,
+          map: sandstoneTex.map,
+          bumpMap: sandstoneTex.bumpMap,
+          bumpScale: 0.09,
+          roughness: 0.85,
+          metalness: 0.03,
+        }),
+        "columns-moldings": new THREE.MeshStandardMaterial({
+          color: 0xf7eee0,
+          map: sandstoneTex.map,
+          bumpMap: sandstoneTex.bumpMap,
+          bumpScale: 0.05,
+          roughness: 0.72,
+          metalness: 0.04,
+        }),
+        "timber-shoring": new THREE.MeshStandardMaterial({
+          color: 0xf0e6d8,
+          map: timberTex.map,
+          roughness: 0.9,
+          metalness: 0.02,
+        }),
+        "perimeter-blocks": new THREE.MeshStandardMaterial({
+          color: 0xf0e4d2,
+          map: sandstoneTex.map,
+          bumpMap: sandstoneTex.bumpMap,
+          bumpScale: 0.07,
+          roughness: 0.91,
+          metalness: 0.02,
+        }),
+        "interior-cut": new THREE.MeshStandardMaterial({
+          color: 0xdedad2,
+          map: rubbleTex.map,
+          bumpMap: rubbleTex.bumpMap,
+          bumpScale: 0.12,
+          roughness: 0.92,
+          metalness: 0.02,
+          side: THREE.DoubleSide,
+        }),
+        chamber: new THREE.MeshStandardMaterial({
+          color: 0xe6d4bc,
+          map: sandstoneTex.map,
+          roughness: 0.78,
+          metalness: 0.04,
+        }),
+      };
+
+      const disposableResources = [
+        sandstoneTex.map,
+        sandstoneTex.bumpMap,
+        rubbleTex.map,
+        rubbleTex.bumpMap,
+        timberTex.map,
+        contactShadowTex,
+        ...Object.values(groupMaterials),
+      ];
+
+      // =========================================================================
+      // 5. STUDIO GROUND, SURVEY GRID, ACCESS TRACK & PERIMETER FENCE
+      // =========================================================================
+      const groundGroup = new THREE.Group();
+      scene.add(groundGroup);
+
+      // Studio ground plane receiving crisp shadows
+      const studioFloorGeo = new THREE.CircleGeometry(180, 96);
+      studioFloorGeo.rotateX(-Math.PI / 2);
+      const studioFloorMat = new THREE.MeshStandardMaterial({
+        color: 0xf3f1ec,
+        roughness: 0.96,
+        metalness: 0.0,
+      });
+      const studioFloor = new THREE.Mesh(studioFloorGeo, studioFloorMat);
+      studioFloor.receiveShadow = true;
+      studioFloor.position.y = 0;
+      groundGroup.add(studioFloor);
+
+      // Subtle architectural grid
+      const gridHelper = new THREE.GridHelper(150, 50, 0xd4cec2, 0xe4dfd5);
+      gridHelper.position.y = 0.015;
+      gridHelper.material.transparent = true;
+      gridHelper.material.opacity = 0.55;
+      groundGroup.add(gridHelper);
+
+      // Concentric architectural survey rings
+      const surveyRingMat = new THREE.LineBasicMaterial({
+        color: 0xc5beb0,
+        transparent: true,
+        opacity: 0.65,
+      });
+      [31.5, 39.0, 47.0].forEach((radius) => {
+        const pts = [];
+        for (let i = 0; i <= 96; i++) {
+          const a = (i / 96) * Math.PI * 2;
+          pts.push(new THREE.Vector3(Math.cos(a) * radius, 0.02, Math.sin(a) * radius));
+        }
+        const ringGeo = new THREE.BufferGeometry().setFromPoints(pts);
+        groundGroup.add(new THREE.Line(ringGeo, surveyRingMat));
+        disposableResources.push(ringGeo);
+      });
+
+      // Radial contact shadow disc directly beneath monument
+      const contactGeo = new THREE.PlaneGeometry(76, 76);
+      contactGeo.rotateX(-Math.PI / 2);
+      const contactMat = new THREE.MeshBasicMaterial({
+        map: contactShadowTex,
+        transparent: true,
+        opacity: 0.58,
+        depthWrite: false,
+      });
+      const contactShadow = new THREE.Mesh(contactGeo, contactMat);
+      contactShadow.position.y = 0.025;
+      groundGroup.add(contactShadow);
+
+      // Curving site dirt access track (muted sand-ochre ribbon referencing photo)
+      const trackCurve = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(58, 0.03, 52),
+        new THREE.Vector3(41, 0.03, 36),
+        new THREE.Vector3(24, 0.03, 32),
+        new THREE.Vector3(4, 0.03, 36),
+        new THREE.Vector3(-22, 0.03, 35),
+        new THREE.Vector3(-42, 0.03, 22),
+      ]);
+      const trackShapePts = [];
+      const trackSamples = 60;
+      const trackHalfW = 2.6;
+      const trackPositions = [];
+      const trackIndices = [];
+      for (let i = 0; i <= trackSamples; i++) {
+        const t = i / trackSamples;
+        const p = trackCurve.getPoint(t);
+        const tan = trackCurve.getTangent(t);
+        const nx = -tan.z;
+        const nz = tan.x;
+        const len = Math.hypot(nx, nz) || 1;
+        trackPositions.push(
+          p.x + (nx / len) * trackHalfW,
+          0.03,
+          p.z + (nz / len) * trackHalfW,
+          p.x - (nx / len) * trackHalfW,
+          0.03,
+          p.z - (nz / len) * trackHalfW
+        );
+        if (i < trackSamples) {
+          const b = i * 2;
+          trackIndices.push(b, b + 1, b + 2, b + 1, b + 3, b + 2);
+        }
+      }
+      const trackGeo = new THREE.BufferGeometry();
+      trackGeo.setAttribute("position", new THREE.Float32BufferAttribute(trackPositions, 3));
+      trackGeo.setIndex(trackIndices);
+      trackGeo.computeVertexNormals();
+      const trackMat = new THREE.MeshStandardMaterial({
+        color: 0xe3d9c6,
+        roughness: 0.96,
+        metalness: 0.0,
+        polygonOffset: true,
+        polygonOffsetFactor: -1,
+        polygonOffsetUnits: -1,
+      });
+      const accessTrack = new THREE.Mesh(trackGeo, trackMat);
+      accessTrack.receiveShadow = true;
+      groundGroup.add(accessTrack);
+
+      // Minimal architectural survey perimeter fence posts along foreground arc (matching photo)
+      const fenceGroup = new THREE.Group();
+      const postGeo = new THREE.CylinderGeometry(0.08, 0.08, 1.45, 6);
+      postGeo.translate(0, 0.725, 0);
+      const fenceMat = new THREE.MeshStandardMaterial({
+        color: 0x6b6258,
+        roughness: 0.65,
+        metalness: 0.35,
+      });
+      const fencePostCount = 26;
+      const fencePosts = new THREE.InstancedMesh(postGeo, fenceMat, fencePostCount);
+      const fenceRailPts = [];
+      const _tmpObj = new THREE.Object3D();
+      for (let i = 0; i < fencePostCount; i++) {
+        const ang = THREE.MathUtils.lerp(Math.PI * 0.22, Math.PI * 0.88, i / (fencePostCount - 1));
+        const r = 46.8;
+        const fx = Math.cos(ang) * r;
+        const fz = Math.sin(ang) * r;
+        _tmpObj.position.set(fx, 0, fz);
+        _tmpObj.rotation.set(0, 0, 0);
+        _tmpObj.scale.set(1, 1, 1);
+        _tmpObj.updateMatrix();
+        fencePosts.setMatrixAt(i, _tmpObj.matrix);
+        fenceRailPts.push(new THREE.Vector3(fx, 1.32, fz));
+      }
+      fencePosts.instanceMatrix.needsUpdate = true;
+      fencePosts.computeBoundingSphere();
+      fenceGroup.add(fencePosts);
+
+      const fenceRailGeo = new THREE.BufferGeometry().setFromPoints(fenceRailPts);
+      const fenceRail = new THREE.Line(
+        fenceRailGeo,
+        new THREE.LineBasicMaterial({ color: 0x80776b, transparent: true, opacity: 0.75 })
+      );
+      fenceGroup.add(fenceRail);
+      groundGroup.add(fenceGroup);
+
+      disposableResources.push(
+        studioFloorGeo,
+        studioFloorMat,
+        surveyRingMat,
+        contactGeo,
+        contactMat,
+        trackGeo,
+        trackMat,
+        postGeo,
+        fenceMat,
+        fenceRailGeo
+      );
+
+      // =========================================================================
+      // 6. MODULAR MEDRACEN MAUSOLEUM PROCEDURAL BUILD
+      // =========================================================================
+      const monumentRoot = new THREE.Group();
+      scene.add(monumentRoot);
+
+      // Helper to test if angle lies within the active cutaway wedge
+      function normalizeAngleDiff(a, b) {
+        let diff = (a - b + Math.PI) % (Math.PI * 2);
+        if (diff < 0) diff += Math.PI * 2;
+        return Math.abs(diff - Math.PI);
+      }
+
+      // -------------------------------------------------------------------------
+      // ASSEMBLY 01: STEPPED CONE COURSES (28 CONCENTRIC ASHLAR TIERS + TRIANGULAR APEX)
+      // -------------------------------------------------------------------------
+      const coneBlockData = [];
+      const unitBlockGeo = new THREE.BoxGeometry(1, 1, 1);
+      const courseCount = MONUMENT_SPECS.courseCount;
+      const courseHeight = MONUMENT_SPECS.steppedConeHeight / courseCount;
+      const rngStone = seededRandom(7301);
+
+      for (let c = 0; c < courseCount; c++) {
+        const t = c / (courseCount - 1);
+        const radius = THREE.MathUtils.lerp(28.3, MONUMENT_SPECS.summitRadius, t);
+        const y = MONUMENT_SPECS.drumHeight + (c + 0.5) * courseHeight;
+        const circumference = 2 * Math.PI * radius;
+        const blockLen = Math.max(0.62, Math.min(1.95, radius * 0.42));
+        const countInRing = Math.max(10, Math.round(circumference / blockLen));
+        const dTheta = (Math.PI * 2) / countInRing;
+        const stagger = (c % 2) * (dTheta * 0.5);
+
+        for (let b = 0; b < countInRing; b++) {
+          const theta = b * dTheta + stagger;
+          // Authentic weathered missing-stone pockets matching reference photo
+          if (
+            (c === 14 && b === 8) ||
+            (c === 15 && b === 9) ||
+            (c === 12 && b === 4) ||
+            (c === 4 && b === 17)
+          ) {
+            continue;
+          }
+          const arcW = (2 * Math.PI * radius) / countInRing;
+          const width = arcW * 0.975;
+          const depth = Math.min(1.85, radius * 0.72) + (rngStone() - 0.5) * 0.14;
+          const height = courseHeight * (0.97 + (rngStone() - 0.5) * 0.04);
+          const rJitter = (rngStone() - 0.5) * (radius < 4 ? 0.04 : 0.14);
+          const tiltZ = (rngStone() - 0.5) * 0.015;
+          const tiltX = (rngStone() - 0.5) * 0.012;
+
+          // Warm limestone/sandstone per-block tint
+          const tone = 0.88 + rngStone() * 0.18;
+          const tint = new THREE.Color(
+            Math.min(1, tone * 1.03),
+            Math.min(1, tone * 0.96),
+            Math.min(1, tone * 0.85)
+          );
+
+          coneBlockData.push({
+            course: c,
+            theta,
+            radius: radius + rJitter,
+            y,
+            width,
+            height,
+            depth,
+            tiltX,
+            tiltZ,
+            tint,
+          });
+        }
+      }
+
+      const coneInstancedMesh = new THREE.InstancedMesh(
+        unitBlockGeo,
+        groupMaterials["stepped-cone"],
+        coneBlockData.length
+      );
+      coneInstancedMesh.castShadow = true;
+      coneInstancedMesh.receiveShadow = true;
+      coneInstancedMesh.frustumCulled = false;
+
+      coneBlockData.forEach((blk, idx) => {
+        coneInstancedMesh.setColorAt(idx, blk.tint);
+      });
+      if (coneInstancedMesh.instanceColor) coneInstancedMesh.instanceColor.needsUpdate = true;
+
+      const coneGroup = new THREE.Group();
+      coneGroup.add(coneInstancedMesh);
+      monumentRoot.add(coneGroup);
+
+      // Pointed Triangular Apex / Pyramidion Capstone (segmented into 36 wedges so cutaway slices cleanly)
+      const summitWedges = [];
+      const wedgeSegments = 36;
+      const summitCapMat = groupMaterials["stepped-cone"];
+      const apexBaseY = MONUMENT_SPECS.drumHeight + MONUMENT_SPECS.steppedConeHeight;
+      const apexCapHeight = MONUMENT_SPECS.apexCapHeight;
+      for (let s = 0; s < wedgeSegments; s++) {
+        const aStart = (s / wedgeSegments) * Math.PI * 2;
+        const aLen = (Math.PI * 2) / wedgeSegments;
+        const capGeo = new THREE.CylinderGeometry(
+          0.04,
+          MONUMENT_SPECS.summitRadius + 0.35,
+          apexCapHeight,
+          3,
+          1,
+          false,
+          aStart,
+          aLen * 1.01
+        );
+        const capMesh = new THREE.Mesh(capGeo, summitCapMat);
+        capMesh.position.y = apexBaseY + apexCapHeight * 0.5 - 0.08;
+        capMesh.castShadow = true;
+        capMesh.receiveShadow = true;
+        coneGroup.add(capMesh);
+        summitWedges.push({ mesh: capMesh, theta: aStart + aLen * 0.5 });
+        disposableResources.push(capGeo);
+      }
+
+      // -------------------------------------------------------------------------
+      // ASSEMBLY 02: CYLINDRICAL BASE DRUM, STEPPED PLINTH & CAVETTO CORNICE
+      // -------------------------------------------------------------------------
+      const drumGroup = new THREE.Group();
+      monumentRoot.add(drumGroup);
+
+      const drumWedges = [];
+      const drumSegCount = 36;
+      const drumSegLen = (Math.PI * 2) / drumSegCount;
+
+      // Lathe profile for base drum + 2-step plinth + Egyptian cavetto cornice
+      const drumProfile = [
+        new THREE.Vector2(26.8, 0.0),
+        new THREE.Vector2(30.15, 0.0),
+        new THREE.Vector2(30.15, 0.42),
+        new THREE.Vector2(29.75, 0.42),
+        new THREE.Vector2(29.75, 0.85),
+        new THREE.Vector2(29.15, 0.85),
+        new THREE.Vector2(29.15, 3.68),
+        new THREE.Vector2(29.35, 3.75), // Torus roll
+        new THREE.Vector2(29.22, 3.88),
+        new THREE.Vector2(29.68, 4.18), // Egyptian cavetto flare
+        new THREE.Vector2(29.72, 4.45), // Cornice crown
+        new THREE.Vector2(27.0, 4.45),
+        new THREE.Vector2(26.8, 4.1),
+        new THREE.Vector2(26.8, 0.0),
+      ];
+
+      for (let i = 0; i < drumSegCount; i++) {
+        const phiStart = i * drumSegLen;
+        const wedgeGeo = new THREE.LatheGeometry(drumProfile, 3, phiStart, drumSegLen * 1.008);
+        const wedgeMesh = new THREE.Mesh(wedgeGeo, groupMaterials["base-drum"]);
+        wedgeMesh.castShadow = true;
+        wedgeMesh.receiveShadow = true;
+        drumGroup.add(wedgeMesh);
+        // Note: Three.js LatheGeometry theta=0 starts along +Z and goes toward +X
+        const midAngle = phiStart + drumSegLen * 0.5;
+        drumWedges.push({ mesh: wedgeMesh, theta: midAngle });
+        disposableResources.push(wedgeGeo);
+      }
+
+      // -------------------------------------------------------------------------
+      // ASSEMBLY 03: 60 ENGAGED DORIC COLUMNS & CAPITALS
+      // -------------------------------------------------------------------------
+      const columnsGroup = new THREE.Group();
+      monumentRoot.add(columnsGroup);
+
+      const colProfile = [
+        new THREE.Vector2(0.0, 0.0),
+        new THREE.Vector2(0.56, 0.0),
+        new THREE.Vector2(0.54, 0.14),
+        new THREE.Vector2(0.47, 0.22),
+        new THREE.Vector2(0.41, 2.38), // Subtle entasis taper
+        new THREE.Vector2(0.56, 2.58), // Doric echinus flare
+        new THREE.Vector2(0.62, 2.66), // Abacus base
+        new THREE.Vector2(0.62, 2.86), // Abacus crown
+        new THREE.Vector2(0.0, 2.86),
+      ];
+      const colGeo = new THREE.LatheGeometry(colProfile, 14);
+      const colInstanced = new THREE.InstancedMesh(
+        colGeo,
+        groupMaterials["columns-moldings"],
+        MONUMENT_SPECS.columnCount
+      );
+      colInstanced.castShadow = true;
+      colInstanced.receiveShadow = true;
+      colInstanced.frustumCulled = false;
+
+      const columnData = [];
+      for (let i = 0; i < MONUMENT_SPECS.columnCount; i++) {
+        const theta = (i / MONUMENT_SPECS.columnCount) * Math.PI * 2;
+        columnData.push({ theta, radius: 29.18, y: 0.85 });
+      }
+      columnsGroup.add(colInstanced);
+      disposableResources.push(colGeo);
+
+      // -------------------------------------------------------------------------
+      // ASSEMBLY 04: TIMBER SHORING TRUSS & UPPER SLOPED PROTECTIVE BOARDING
+      // -------------------------------------------------------------------------
+      const shoringGroup = new THREE.Group();
+      monumentRoot.add(shoringGroup);
+
+      const timberMat = groupMaterials["timber-shoring"];
+
+      // Helper to create beam between two points in local shoring group
+      function addTimberBeam(parent, p1, p2, thickness = 0.22) {
+        const dir = new THREE.Vector3().subVectors(p2, p1);
+        const len = dir.length();
+        const geo = new THREE.BoxGeometry(thickness, len, thickness);
+        const mesh = new THREE.Mesh(geo, timberMat);
+        mesh.position.copy(p1).addScaledVector(dir, 0.5);
+        mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.normalize());
+        mesh.castShadow = true;
+        mesh.receiveShadow = true;
+        parent.add(mesh);
+        disposableResources.push(geo);
+        return mesh;
+      }
+
+      // Lower-Right Drum Timber Shoring Bays (matching SE flank in photo)
+      const lowerShoring = new THREE.Group();
+      const bayCount = 11;
+      const shoringStartAng = 0.14;
+      const shoringEndAng = 0.78;
+      const innerR = 29.45;
+      const outerR = 32.35;
+
+      const prevTopOuter = [];
+      const prevMidInner = [];
+      for (let i = 0; i <= bayCount; i++) {
+        const ang = THREE.MathUtils.lerp(shoringStartAng, shoringEndAng, i / bayCount);
+        const sx = Math.sin(ang);
+        const cz = Math.cos(ang);
+
+        const pBaseIn = new THREE.Vector3(sx * innerR, 0.05, cz * innerR);
+        const pTopIn = new THREE.Vector3(sx * innerR, 4.15, cz * innerR);
+        const pBaseOut = new THREE.Vector3(sx * outerR, 0.05, cz * outerR);
+        const pMidOut = new THREE.Vector3(sx * (outerR - 0.9), 2.35, cz * (outerR - 0.9));
+
+        // Vertical inner shore + outer raking buttress + ground sleeper + horizontal tie
+        addTimberBeam(lowerShoring, pBaseIn, pTopIn, 0.24);
+        addTimberBeam(lowerShoring, pBaseOut, pTopIn, 0.24);
+        addTimberBeam(lowerShoring, pBaseIn, pBaseOut, 0.22);
+        addTimberBeam(
+          lowerShoring,
+          new THREE.Vector3(sx * innerR, 2.35, cz * innerR),
+          pMidOut,
+          0.18
+        );
+
+        if (i > 0) {
+          // Longitudinal horizontal ledgers + diagonal X-braces
+          addTimberBeam(lowerShoring, prevTopOuter[i - 1], pTopIn, 0.19);
+          addTimberBeam(lowerShoring, prevMidInner[i - 1], pMidOut, 0.17);
+          const prevBase = new THREE.Vector3(
+            Math.sin(THREE.MathUtils.lerp(shoringStartAng, shoringEndAng, (i - 1) / bayCount)) *
+              outerR,
+            0.12,
+            Math.cos(THREE.MathUtils.lerp(shoringStartAng, shoringEndAng, (i - 1) / bayCount)) *
+              outerR
+          );
+          addTimberBeam(lowerShoring, prevBase, pTopIn, 0.14);
+          addTimberBeam(lowerShoring, pBaseOut, prevTopOuter[i - 1], 0.14);
+        }
+        prevTopOuter.push(pTopIn);
+        prevMidInner.push(pMidOut);
+      }
+
+      // Low timber inspection deck / platform on far right of shoring
+      const deckGeo = new THREE.BoxGeometry(5.6, 0.22, 2.8);
+      const deckMesh = new THREE.Mesh(deckGeo, timberMat);
+      deckMesh.position.set(Math.sin(0.84) * 31.6, 1.15, Math.cos(0.84) * 31.6);
+      deckMesh.rotation.y = 0.84;
+      deckMesh.castShadow = true;
+      deckMesh.receiveShadow = true;
+      lowerShoring.add(deckMesh);
+      disposableResources.push(deckGeo);
+      shoringGroup.add(lowerShoring);
+
+      // Upper-Right Sloped Protective Timber Boarding Panels on Stepped Cone
+      const upperBoarding = new THREE.Group();
+      function createBoardingPanel(centerTheta, midRadius, midY, width, length, tiltAngle) {
+        const panelGrp = new THREE.Group();
+        const plankGeo = new THREE.BoxGeometry(width, 0.18, length);
+        const plankMesh = new THREE.Mesh(plankGeo, timberMat);
+        plankMesh.castShadow = true;
+        plankMesh.receiveShadow = true;
+        panelGrp.add(plankMesh);
+        disposableResources.push(plankGeo);
+
+        // Cross battens
+        for (let b = -1; b <= 1; b++) {
+          const batGeo = new THREE.BoxGeometry(width * 1.02, 0.24, 0.22);
+          const bat = new THREE.Mesh(batGeo, timberMat);
+          bat.position.set(0, 0.08, b * (length * 0.34));
+          bat.castShadow = true;
+          panelGrp.add(bat);
+          disposableResources.push(batGeo);
+        }
+
+        panelGrp.position.set(Math.sin(centerTheta) * midRadius, midY, Math.cos(centerTheta) * midRadius);
+        panelGrp.rotation.order = "YXZ";
+        panelGrp.rotation.y = centerTheta;
+        panelGrp.rotation.x = tiltAngle;
+        return panelGrp;
+      }
+
+      // Primary large boarding sheet + smaller secondary lower-right boarding sheet (as in photo)
+      upperBoarding.add(createBoardingPanel(0.46, 17.6, 12.1, 4.6, 8.2, 0.64));
+      upperBoarding.add(createBoardingPanel(0.62, 21.8, 8.9, 3.0, 3.6, 0.63));
+      shoringGroup.add(upperBoarding);
+
+      // -------------------------------------------------------------------------
+      // ASSEMBLY 05: SCATTERED PERIMETER ASHLAR BLOCKS
+      // -------------------------------------------------------------------------
+      const perimeterGroup = new THREE.Group();
+      monumentRoot.add(perimeterGroup);
+
+      const perimBlockCount = 34;
+      const perimInstanced = new THREE.InstancedMesh(
+        unitBlockGeo,
+        groupMaterials["perimeter-blocks"],
+        perimBlockCount
+      );
+      perimInstanced.castShadow = true;
+      perimInstanced.receiveShadow = true;
+      perimInstanced.frustumCulled = false;
+
+      const rngPerim = seededRandom(5509);
+      const perimData = [];
+      for (let i = 0; i < perimBlockCount; i++) {
+        // Concentrated along foreground arc (-0.55 to +0.85 rad around +Z) plus scattered flanks
+        const ang =
+          i < 24
+            ? THREE.MathUtils.lerp(-0.92, 0.72, i / 23) + (rngPerim() - 0.5) * 0.14
+            : rngPerim() * Math.PI * 2;
+        const rad = 32.5 + rngPerim() * 9.5;
+        const w = 1.35 + rngPerim() * 1.15;
+        const h = 0.72 + rngPerim() * 0.45;
+        const dLen = 1.05 + rngPerim() * 0.75;
+        const rotY = rngPerim() * Math.PI;
+        const tiltX = (rngPerim() - 0.5) * 0.24;
+        const tiltZ = (rngPerim() - 0.5) * 0.22;
+
+        const tone = 0.85 + rngPerim() * 0.2;
+        perimInstanced.setColorAt(
+          i,
+          new THREE.Color(tone * 1.02, tone * 0.96, tone * 0.86)
+        );
+        perimData.push({
+          x: Math.sin(ang) * rad,
+          y: h * 0.42,
+          z: Math.cos(ang) * rad,
+          w,
+          h,
+          d: dLen,
+          rotY,
+          tiltX,
+          tiltZ,
+        });
+      }
+      if (perimInstanced.instanceColor) perimInstanced.instanceColor.needsUpdate = true;
+      perimeterGroup.add(perimInstanced);
+
+      // -------------------------------------------------------------------------
+      // ASSEMBLY 06: INTERNAL CORE, DYNAMIC CROSS-SECTION FACES, DROMOS & CHAMBER
+      // -------------------------------------------------------------------------
+      const interiorGroup = new THREE.Group();
+      monumentRoot.add(interiorGroup);
+
+      // Stepped internal rubble core strata (segmented by angle so cutaway slices cleanly up to apex)
+      const coreWedges = [];
+      const coreProfile = [
+        new THREE.Vector2(4.2, 0.0),
+        new THREE.Vector2(26.6, 0.0),
+        new THREE.Vector2(26.6, 4.3),
+        new THREE.Vector2(25.2, 4.3),
+        new THREE.Vector2(20.6, 8.2),
+        new THREE.Vector2(15.2, 11.8),
+        new THREE.Vector2(9.6, 15.2),
+        new THREE.Vector2(3.8, 18.4),
+        new THREE.Vector2(0.8, 19.7),
+        new THREE.Vector2(0.0, 20.55),
+        new THREE.Vector2(0.0, 4.2),
+        new THREE.Vector2(4.2, 4.2),
+        new THREE.Vector2(4.2, 0.0),
+      ];
+
+      for (let i = 0; i < drumSegCount; i++) {
+        const phiStart = i * drumSegLen;
+        const cGeo = new THREE.LatheGeometry(coreProfile, 3, phiStart, drumSegLen * 1.008);
+        const cMesh = new THREE.Mesh(cGeo, groupMaterials["interior-cut"]);
+        cMesh.castShadow = true;
+        cMesh.receiveShadow = true;
+        interiorGroup.add(cMesh);
+        coreWedges.push({ mesh: cMesh, theta: phiStart + drumSegLen * 0.5 });
+        disposableResources.push(cGeo);
+      }
+
+      // Dynamic Cutaway Cross-Section Plane Walls (positioned at cutCenter ± cutHalf)
+      const sectionShape = new THREE.Shape();
+      sectionShape.moveTo(4.2, 0.0);
+      sectionShape.lineTo(29.0, 0.0);
+      sectionShape.lineTo(29.0, 4.45);
+      for (let c = 0; c < courseCount; c++) {
+        const t = c / (courseCount - 1);
+        const r = THREE.MathUtils.lerp(28.3, MONUMENT_SPECS.summitRadius, t);
+        const yBot = MONUMENT_SPECS.drumHeight + c * courseHeight;
+        const yTop = yBot + courseHeight;
+        sectionShape.lineTo(r + 0.35, yBot);
+        sectionShape.lineTo(r + 0.35, yTop);
+      }
+      sectionShape.lineTo(0.04, MONUMENT_SPECS.totalHeight - 0.08);
+      sectionShape.lineTo(0.0, MONUMENT_SPECS.totalHeight - 0.08);
+      sectionShape.lineTo(0.0, 4.1);
+      sectionShape.lineTo(4.2, 4.1);
+      sectionShape.lineTo(4.2, 0.0);
+
+      const sectionGeo = new THREE.ShapeGeometry(sectionShape);
+      // Normalize UVs for crisp tiling
+      const uvAttr = sectionGeo.attributes.uv;
+      for (let i = 0; i < uvAttr.count; i++) {
+        uvAttr.setXY(i, uvAttr.getX(i) * 0.04, uvAttr.getY(i) * 0.055);
+      }
+      uvAttr.needsUpdate = true;
+
+      const sectionWallLeft = new THREE.Mesh(sectionGeo, groupMaterials["interior-cut"]);
+      const sectionWallRight = new THREE.Mesh(sectionGeo, groupMaterials["interior-cut"]);
+      sectionWallLeft.castShadow = true;
+      sectionWallLeft.receiveShadow = true;
+      sectionWallRight.castShadow = true;
+      sectionWallRight.receiveShadow = true;
+      interiorGroup.add(sectionWallLeft, sectionWallRight);
+      disposableResources.push(sectionGeo);
+
+      // Central Rectangular Sepulchral / Funerary Chamber + Eastern Access Dromos Gallery
+      const chamberGroup = new THREE.Group();
+      const chamberMat = groupMaterials.chamber;
+
+      // Central vault floor + side walls + lintel roof (3.3m x 1.5m inner chamber)
+      const chFloorGeo = new THREE.BoxGeometry(5.6, 0.4, 3.6);
+      const chFloor = new THREE.Mesh(chFloorGeo, chamberMat);
+      chFloor.position.set(0, 0.2, 0);
+      chFloor.receiveShadow = true;
+      chamberGroup.add(chFloor);
+
+      const chWallGeo = new THREE.BoxGeometry(5.6, 2.8, 0.7);
+      const chWallN = new THREE.Mesh(chWallGeo, chamberMat);
+      chWallN.position.set(0, 1.8, -1.45);
+      const chWallS = new THREE.Mesh(chWallGeo, chamberMat);
+      chWallS.position.set(0, 1.8, 1.45);
+      chamberGroup.add(chWallN, chWallS);
+
+      const chBackGeo = new THREE.BoxGeometry(0.8, 2.8, 2.2);
+      const chBack = new THREE.Mesh(chBackGeo, chamberMat);
+      chBack.position.set(-2.4, 1.8, 0);
+      chamberGroup.add(chBack);
+
+      const chRoofGeo = new THREE.BoxGeometry(5.8, 0.75, 3.8);
+      const chRoof = new THREE.Mesh(chRoofGeo, chamberMat);
+      chRoof.position.set(0, 3.55, 0);
+      chRoof.castShadow = true;
+      chamberGroup.add(chRoof);
+
+      // Warm subtle point light inside the funerary chamber when cutaway opens
+      const chamberGlow = new THREE.PointLight(0xffb570, 0.0, 14, 1.5);
+      chamberGlow.position.set(0, 2.2, 0);
+      chamberGroup.add(chamberGlow);
+
+      // Stepped Access Dromos Corridor extending along cutaway orientation
+      const dromosAngle = MONUMENT_SPECS.cutCenterAngle;
+      const dromosGroup = new THREE.Group();
+      dromosGroup.rotation.y = dromosAngle - Math.PI * 0.5;
+      for (let step = 0; step < 12; step++) {
+        const dist = 3.2 + step * 1.95;
+        const stepY = 0.25 + (step > 6 ? (step - 6) * 0.25 : 0);
+        const sFloorGeo = new THREE.BoxGeometry(1.9, 0.35, 2.8);
+        const sFloor = new THREE.Mesh(sFloorGeo, chamberMat);
+        sFloor.position.set(dist, stepY, 0);
+        sFloor.receiveShadow = true;
+        dromosGroup.add(sFloor);
+
+        const orthGeo = new THREE.BoxGeometry(1.85, 2.1, 0.42);
+        const orthL = new THREE.Mesh(orthGeo, chamberMat);
+        orthL.position.set(dist, stepY + 1.2, -1.15);
+        const orthR = new THREE.Mesh(orthGeo, chamberMat);
+        orthR.position.set(dist, stepY + 1.2, 1.15);
+        dromosGroup.add(orthL, orthR);
+
+        if (step < 10) {
+          const lintelGeo = new THREE.BoxGeometry(1.85, 0.45, 2.9);
+          const lintel = new THREE.Mesh(lintelGeo, chamberMat);
+          lintel.position.set(dist, stepY + 2.45, 0);
+          lintel.castShadow = true;
+          dromosGroup.add(lintel);
+          disposableResources.push(lintelGeo);
+        }
+        disposableResources.push(sFloorGeo, orthGeo);
+      }
+
+      chamberGroup.add(dromosGroup);
+      interiorGroup.add(chamberGroup);
+      disposableResources.push(unitBlockGeo, chFloorGeo, chWallGeo, chBackGeo, chRoofGeo);
+
+      // Pre-warm shaders when not on software WebGL
+      if (!isSoftwareGl) {
+        renderer.compile(scene, camera);
+      }
+
+      // =========================================================================
+      // 7. UNIFIED SIMULATION STATE & SYNCHRONIZED UPDATE PIPELINE
+      // =========================================================================
+      const savedLang = (() => {
+        try {
+          const l = localStorage.getItem("medracen_lang");
+          if (l && I18N[l]) return l;
+        } catch {}
+        const nav = (navigator.language || "en").slice(0, 2).toLowerCase();
+        return I18N[nav] ? nav : "en";
+      })();
+
+      const simState = {
+        lang: savedLang,
+        elapsed: 0.0,
+        playing: false,
+        autoTour: false,
+        idleSeconds: 0.0,
+        activeAssembly: "all", // 'all' | subsystem id
+        showLabels: true,
+        explodedTarget: 0.0,
+        explodedCurrent: 0.0,
+        cutDegTarget: 0.0,
+        cutDegCurrent: 0.0,
+        turntable: false,
+        turntableAngle: 0.0,
+        hudCollapsed: false,
+        camTransitionActive: false,
+        camTargetPos: DEFAULT_VIEW.pos.clone(),
+        camTargetLook: DEFAULT_VIEW.target.clone(),
+        opActionType: "surveyFull", // key or { type, ... }
+        opActionMeta: null,
+      };
+
+      // Pre-allocated scratch math helpers (Zero GC inside render loop)
+      const _mat4 = new THREE.Matrix4();
+      const _pos = new THREE.Vector3();
+      const _quat = new THREE.Quaternion();
+      const _euler = new THREE.Euler();
+      const _scale = new THREE.Vector3();
+      const _projVec = new THREE.Vector3();
+      const _accentColor = new THREE.Color(0xe85d1a);
+      const _zeroColor = new THREE.Color(0x000000);
+
+      // DOM References
+      const dom = {
+        hdrCamMode: document.getElementById("hdr-cam-mode"),
+        hdrAssembly: document.getElementById("hdr-assembly"),
+        hdrCutaway: document.getElementById("hdr-cutaway"),
+        hdrExplode: document.getElementById("hdr-explode"),
+        hdrTour: document.getElementById("hdr-tour"),
+        btnHudToggle: document.getElementById("btn-hud-toggle"),
+        langBtns: Array.from(document.querySelectorAll(".lang-btn")),
+        telDiameter: document.getElementById("tel-diameter"),
+        telRatio: document.getElementById("tel-ratio"),
+        telCourses: document.getElementById("tel-courses"),
+        telSlope: document.getElementById("tel-slope"),
+        telHeight: document.getElementById("tel-height"),
+        telWedge: document.getElementById("tel-wedge"),
+        loadAshlar: document.getElementById("load-ashlar"),
+        loadColumns: document.getElementById("load-columns"),
+        loadPerimeter: document.getElementById("load-perimeter"),
+        loadShoring: document.getElementById("load-shoring"),
+        barAshlar: document.getElementById("bar-ashlar"),
+        barColumns: document.getElementById("bar-columns"),
+        barPerimeter: document.getElementById("bar-perimeter"),
+        barShoring: document.getElementById("bar-shoring"),
+        exposureList: document.getElementById("layer-exposure-list"),
+        subsystemList: document.getElementById("subsystem-list"),
+        assemblyBtns: Array.from(document.querySelectorAll("[data-assembly]")),
+        btnLabels: document.getElementById("toggle-labels"),
+        btnExploded: document.getElementById("toggle-exploded"),
+        btnCutaway: document.getElementById("toggle-cutaway"),
+        btnTurntable: document.getElementById("toggle-turntable"),
+        sliderExplode: document.getElementById("slider-explode"),
+        valExplodeSlider: document.getElementById("val-explode-slider"),
+        sliderCutaway: document.getElementById("slider-cutaway"),
+        valCutawaySlider: document.getElementById("val-cutaway-slider"),
+        btnPlay: document.getElementById("btn-play"),
+        opActionLabel: document.getElementById("op-action-label"),
+        tourStatusText: document.getElementById("tour-status-text"),
+        timelineClock: document.getElementById("timeline-clock"),
+        timelineScrubber: document.getElementById("timeline-scrubber"),
+        chapterBtns: Array.from(document.querySelectorAll(".chapter-btn")),
+        calloutLayer: document.getElementById("callout-layer"),
+        calloutSvg: document.getElementById("callout-svg"),
+        calloutPinsWrap: document.getElementById("callout-pins"),
+      };
+
+      // Build dynamic Layer Exposure & Subsystem Rows once, update text & values in-place
+      const exposureRows = {};
+      const subsystemRows = {};
+      const calloutElements = {};
+
+      SUBSYSTEMS.forEach((sub) => {
+        // Left Column Layer Exposure Meter
+        const mRow = document.createElement("div");
+        mRow.className = "meter-row";
+        mRow.innerHTML = `
+          <div class="meter-top">
+            <span class="meter-name"></span>
+            <span class="meter-readout" id="exp-val-${sub.id}">100%</span>
+          </div>
+          <div class="meter-track">
+            <div class="meter-fill" id="exp-bar-${sub.id}" style="width: 100%;"></div>
+          </div>
+        `;
+        dom.exposureList.appendChild(mRow);
+        exposureRows[sub.id] = {
+          nameEl: mRow.querySelector(".meter-name"),
+          valEl: mRow.querySelector(`#exp-val-${sub.id}`),
+          barEl: mRow.querySelector(`#exp-bar-${sub.id}`),
+        };
+
+        // Right Column Subsystem Checklist Row
+        const sBtn = document.createElement("button");
+        sBtn.type = "button";
+        sBtn.className = "layer-row";
+        sBtn.dataset.subsystem = sub.id;
+        sBtn.innerHTML = `
+          <span class="layer-row-left">
+            <span class="layer-idx">${sub.code}</span>
+            <span class="layer-name"></span>
+          </span>
+          <span class="layer-status"></span>
+        `;
+        sBtn.addEventListener("click", () => {
+          interruptAutoTour();
+          const next = simState.activeAssembly === sub.id ? "all" : sub.id;
+          selectAssembly(next, true);
+        });
+        dom.subsystemList.appendChild(sBtn);
+        subsystemRows[sub.id] = {
+          btn: sBtn,
+          nameEl: sBtn.querySelector(".layer-name"),
+          statusEl: sBtn.querySelector(".layer-status"),
+        };
+
+        // 3D-Projected Callout Pin + SVG Leader Line
+        const pin = document.createElement("button");
+        pin.type = "button";
+        pin.className = "callout-pin";
+        pin.innerHTML = `<span class="callout-code">${sub.code}</span><span class="callout-text"></span>`;
+        pin.addEventListener("click", () => {
+          interruptAutoTour();
+          selectAssembly(sub.id, true);
+        });
+        dom.calloutPinsWrap.appendChild(pin);
+
+        const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
+        line.setAttribute("stroke", "#888277");
+        line.setAttribute("stroke-width", "1.2");
+        line.setAttribute("stroke-dasharray", "3 2");
+        dom.calloutSvg.appendChild(line);
+
+        const dot = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+        dot.setAttribute("r", "3.2");
+        dot.setAttribute("fill", "#191815");
+        dot.setAttribute("stroke", "#ffffff");
+        dot.setAttribute("stroke-width", "1.2");
+        dom.calloutSvg.appendChild(dot);
+
+        calloutElements[sub.id] = {
+          pin,
+          textEl: pin.querySelector(".callout-text"),
+          line,
+          dot,
+        };
+      });
+
+      function applyLanguageStatic(lang) {
+        simState.lang = lang;
+        try {
+          localStorage.setItem("medracen_lang", lang);
+        } catch {}
+
+        const t = I18N[lang];
+        document.documentElement.lang = lang;
+        document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+        document.title = t.pageTitle;
+
+        dom.langBtns.forEach((b) => b.classList.toggle("active", b.dataset.lang === lang));
+
+        document.getElementById("txt-fallback-title").textContent = t.fallbackTitle;
+        document.getElementById("txt-fallback-desc").textContent = t.fallbackDesc;
+        document.getElementById("txt-brand-title").textContent = t.brandTitle;
+        document.getElementById("txt-brand-meta").textContent = t.brandMeta;
+        document.getElementById("lbl-cam").textContent = t.camLabel;
+        document.getElementById("lbl-asm").textContent = t.asmLabel;
+        document.getElementById("lbl-cut").textContent = t.cutLabel;
+        document.getElementById("lbl-exp").textContent = t.expLabel;
+        document.getElementById("lbl-tour").textContent = t.tourLabel;
+        dom.btnHudToggle.textContent = simState.hudCollapsed ? t.showHud : t.hideHud;
+
+        document.getElementById("txt-geo-title").textContent = t.geoTitle;
+        document.getElementById("txt-geo-unit").textContent = t.geoUnit;
+        document.getElementById("txt-lbl-diameter").textContent = t.baseDiameter;
+        document.getElementById("txt-lbl-ratio").textContent = t.bhRatio;
+        document.getElementById("txt-lbl-courses").textContent = t.steppedCourses;
+        document.getElementById("txt-lbl-slope").textContent = t.slopeAngle;
+        document.getElementById("txt-lbl-height").textContent = t.currentHeight;
+        document.getElementById("txt-lbl-wedge").textContent = t.cutawayWedge;
+
+        dom.telDiameter.textContent = `${MONUMENT_SPECS.baseDiameter.toFixed(2)} ${t.unitM}`;
+        dom.telRatio.textContent = `${(MONUMENT_SPECS.baseDiameter / MONUMENT_SPECS.totalHeight).toFixed(2)} : 1`;
+        dom.telCourses.textContent = `${MONUMENT_SPECS.courseCount} ${t.unitTiers}`;
+        dom.telSlope.textContent = `${MONUMENT_SPECS.slopeAngleDeg.toFixed(1)}°`;
+
+        document.getElementById("txt-load-title").textContent = t.loadTitle;
+        document.getElementById("txt-load-unit").textContent = t.loadUnit;
+        document.getElementById("txt-load-ashlar").textContent = t.ashlarCourses;
+        document.getElementById("txt-load-columns").textContent = t.doricRing;
+        document.getElementById("txt-load-perimeter").textContent = t.perimeterBlocks;
+        document.getElementById("txt-load-shoring").textContent = t.timberShoring;
+
+        document.getElementById("txt-exp-title").textContent = t.exposureTitle;
+        document.getElementById("txt-exp-unit").textContent = t.exposureUnit;
+
+        document.getElementById("txt-asm-title").textContent = t.assembliesTitle;
+        document.getElementById("txt-asm-unit").textContent = t.assembliesUnit;
+        document.querySelector('[data-asm-label="all"]').textContent = t.btnAll;
+        document.querySelector('[data-asm-label="stepped-cone"]').textContent = t.btnCone;
+        document.querySelector('[data-asm-label="base-drum"]').textContent = t.btnDrum;
+        document.querySelector('[data-asm-label="timber-shoring"]').textContent = t.btnShoring;
+        document.querySelector('[data-asm-label="perimeter-blocks"]').textContent = t.btnPerimeter;
+        document.querySelector('[data-asm-label="interior-cut"]').textContent = t.btnInterior;
+
+        document.getElementById("txt-modes-title").textContent = t.modesTitle;
+        document.getElementById("txt-modes-unit").textContent = t.modesUnit;
+        document.getElementById("txt-mode-labels").textContent = t.btnLabels;
+        document.getElementById("txt-mode-exploded").textContent = t.btnExploded;
+        document.getElementById("txt-mode-cutaway").textContent = t.btnCutaway;
+        document.getElementById("txt-mode-turntable").textContent = t.btnTurntable;
+        document.getElementById("txt-slider-explode").textContent = t.explodeSep;
+        document.getElementById("txt-slider-cutaway").textContent = t.cutawayAngle;
+
+        document.getElementById("txt-layers-title").textContent = t.layersTitle;
+        document.getElementById("txt-layers-unit").textContent = t.layersUnit;
+        document.getElementById("txt-op-kicker").textContent = t.opLog;
+
+        dom.chapterBtns.forEach((btn, idx) => {
+          btn.textContent = t.chapters[idx];
+        });
+
+        SUBSYSTEMS.forEach((sub) => {
+          const localized = t.subsystems[sub.id];
+          exposureRows[sub.id].nameEl.textContent = `${sub.code} ${localized.shortLabel}`;
+          subsystemRows[sub.id].nameEl.textContent = localized.title;
+          calloutElements[sub.id].textEl.textContent = localized.callout;
+        });
+      }
+
+      dom.langBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          applyLanguageStatic(btn.dataset.lang);
+        });
+      });
+
+      // =========================================================================
+      // 8. INTERACTION & CAMERA PRESET HANDLERS
+      // =========================================================================
+      function interruptAutoTour() {
+        simState.idleSeconds = 0.0;
+        if (simState.autoTour) {
+          simState.autoTour = false;
+          simState.playing = false;
+        }
+      }
+
+      function selectAssembly(assemblyId, moveCamera = true) {
+        simState.activeAssembly = assemblyId;
+        const sub = SUBSYSTEMS.find((s) => s.id === assemblyId);
+
+        if (assemblyId === "interior-cut" && simState.cutDegTarget < 90) {
+          simState.cutDegTarget = 150;
+        }
+
+        if (moveCamera) {
+          if (sub) {
+            simState.camTargetPos.copy(sub.camPos);
+            simState.camTargetLook.copy(sub.camTarget);
+          } else {
+            simState.camTargetPos.copy(DEFAULT_VIEW.pos);
+            simState.camTargetLook.copy(DEFAULT_VIEW.target);
+          }
+          simState.camTransitionActive = true;
+        }
+
+        if (sub) {
+          simState.opActionType = "isolate";
+          simState.opActionMeta = sub.id;
+        } else {
+          simState.opActionType = "surveyFull";
+          simState.opActionMeta = null;
+        }
+      }
+
+      function formatClock(sec) {
+        const s = Math.max(0, sec);
+        const mm = String(Math.floor(s / 60)).padStart(2, "0");
+        const ss = (s % 60).toFixed(1).padStart(4, "0");
+        return `${mm}:${ss}`;
+      }
+
+      // Wire Controls
+      dom.assemblyBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          interruptAutoTour();
+          selectAssembly(btn.dataset.assembly, true);
+        });
+      });
+
+      dom.btnLabels.addEventListener("click", () => {
+        interruptAutoTour();
+        simState.showLabels = !simState.showLabels;
+      });
+
+      dom.btnExploded.addEventListener("click", () => {
+        interruptAutoTour();
+        simState.explodedTarget = simState.explodedTarget > 0.5 ? 0.0 : 1.0;
+        simState.opActionType = simState.explodedTarget > 0.5 ? "explodeTiers" : "collapseTiers";
+        simState.opActionMeta = null;
+      });
+
+      dom.btnCutaway.addEventListener("click", () => {
+        interruptAutoTour();
+        simState.cutDegTarget = simState.cutDegTarget > 45 ? 0.0 : 150.0;
+        simState.opActionType = simState.cutDegTarget > 0 ? "open150Cutaway" : "closeCutaway";
+        simState.opActionMeta = null;
+      });
+
+      dom.btnTurntable.addEventListener("click", () => {
+        interruptAutoTour();
+        simState.turntable = !simState.turntable;
+      });
+
+      dom.sliderExplode.addEventListener("input", (e) => {
+        interruptAutoTour();
+        simState.explodedTarget = Number(e.target.value) / 100;
+        simState.opActionType = "explodePct";
+        simState.opActionMeta = e.target.value;
+      });
+
+      dom.sliderCutaway.addEventListener("input", (e) => {
+        interruptAutoTour();
+        simState.cutDegTarget = Number(e.target.value);
+        simState.opActionType = "cutawayDeg";
+        simState.opActionMeta = e.target.value;
+      });
+
+      dom.btnPlay.addEventListener("click", () => {
+        simState.idleSeconds = 0;
+        simState.playing = !simState.playing;
+        simState.autoTour = simState.playing;
+        if (simState.playing && simState.elapsed >= MONUMENT_SPECS.tourDuration - 0.1) {
+          simState.elapsed = 0;
+        }
+      });
+
+      dom.timelineScrubber.addEventListener("input", (e) => {
+        interruptAutoTour();
+        simState.elapsed = Number(e.target.value);
+        applyScriptAtTime(simState.elapsed, true);
+      });
+
+      dom.chapterBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          interruptAutoTour();
+          simState.elapsed = Number(btn.dataset.time);
+          applyScriptAtTime(simState.elapsed, true);
+        });
+      });
+
+      function toggleHudCollapse() {
+        simState.hudCollapsed = !simState.hudCollapsed;
+        document.body.classList.toggle("hud-collapsed", simState.hudCollapsed);
+        const t = I18N[simState.lang];
+        dom.btnHudToggle.textContent = simState.hudCollapsed ? t.showHud : t.hideHud;
+      }
+      dom.btnHudToggle.addEventListener("click", toggleHudCollapse);
+
+      window.addEventListener("keydown", (e) => {
+        if (e.key === "h" || e.key === "H") {
+          toggleHudCollapse();
+        } else if (e.key === " ") {
+          e.preventDefault();
+          dom.btnPlay.click();
+        }
+      });
+
+      // Immediately hand manual authority to user on any OrbitControls interaction
+      controls.addEventListener("start", () => {
+        interruptAutoTour();
+        simState.camTransitionActive = false;
+      });
+
+      renderer.domElement.addEventListener(
+        "wheel",
+        () => {
+          interruptAutoTour();
+          simState.camTransitionActive = false;
+        },
+        { passive: true }
+      );
+
+      // Evaluate curated 30s timeline script
+      function applyScriptAtTime(t, forceCamera = false) {
+        let ch = TOUR_CHAPTERS[0];
+        for (const item of TOUR_CHAPTERS) {
+          if (t >= item.start && t <= item.end) {
+            ch = item;
+            break;
+          }
+        }
+        const localT = THREE.MathUtils.clamp((t - ch.start) / (ch.end - ch.start), 0, 1);
+        const smooth = localT * localT * (3 - 2 * localT);
+
+        // Smooth transitions between chapter keyframes
+        if (ch === TOUR_CHAPTERS[0]) {
+          simState.activeAssembly = "all";
+          simState.explodedTarget = 0.0;
+          simState.cutDegTarget = 0.0;
+        } else if (ch === TOUR_CHAPTERS[1]) {
+          simState.activeAssembly = "timber-shoring";
+          simState.explodedTarget = THREE.MathUtils.lerp(0.0, 0.14, smooth);
+          simState.cutDegTarget = 0.0;
+        } else if (ch === TOUR_CHAPTERS[2]) {
+          simState.activeAssembly = "interior-cut";
+          simState.explodedTarget = THREE.MathUtils.lerp(0.14, 0.0, smooth);
+          simState.cutDegTarget = THREE.MathUtils.lerp(0.0, 150.0, Math.min(1, smooth * 1.4));
+        } else {
+          simState.activeAssembly = "all";
+          simState.explodedTarget = THREE.MathUtils.lerp(0.0, 1.0, Math.min(1, smooth * 1.35));
+          simState.cutDegTarget = THREE.MathUtils.lerp(150.0, 125.0, smooth);
+        }
+
+        simState.opActionType = ch.actionKey;
+        simState.opActionMeta = null;
+        if (simState.autoTour || forceCamera) {
+          simState.camTargetPos.copy(ch.camPos);
+          simState.camTargetLook.copy(ch.camTarget);
+          simState.camTransitionActive = true;
+        }
+      }
+
+      // Initialize UI text in active language
+      applyLanguageStatic(simState.lang);
+
+      // =========================================================================
+      // 9. UNIFIED SIMULATION UPDATE FUNCTION (updateSimulation)
+      // =========================================================================
+      function updateSimulation(elapsedSeconds, dt) {
+        const safeDt = Math.min(dt, 0.05);
+
+        // Idle Auto-Tour Watchdog (~15s idle triggers curated tour)
+        if (!simState.playing) {
+          simState.idleSeconds += safeDt;
+          if (simState.idleSeconds >= MONUMENT_SPECS.idleAutoTourDelay) {
+            simState.playing = true;
+            simState.autoTour = true;
+            if (simState.elapsed >= MONUMENT_SPECS.tourDuration - 0.1) {
+              simState.elapsed = 0.0;
+            }
+          }
+        }
+
+        // Advance timeline if playing
+        if (simState.playing) {
+          simState.elapsed += safeDt;
+          if (simState.elapsed >= MONUMENT_SPECS.tourDuration) {
+            simState.elapsed = 0.0;
+          }
+          applyScriptAtTime(simState.elapsed, false);
+        }
+
+        // Smooth Exponential Damping for Explode & Cutaway Wedge
+        const dampLambda = isSoftwareGl ? 18 : 7.5;
+        simState.explodedCurrent = THREE.MathUtils.damp(
+          simState.explodedCurrent,
+          simState.explodedTarget,
+          dampLambda,
+          safeDt
+        );
+        simState.cutDegCurrent = THREE.MathUtils.damp(
+          simState.cutDegCurrent,
+          simState.cutDegTarget,
+          dampLambda,
+          safeDt
+        );
+
+        const exp = simState.explodedCurrent;
+        const cutHalfRad = THREE.MathUtils.degToRad(simState.cutDegCurrent) * 0.5;
+        const cutActive = cutHalfRad > 0.015;
+
+        // Turntable Rotation
+        if (simState.turntable) {
+          simState.turntableAngle += safeDt * 0.18;
+        }
+        monumentRoot.rotation.y = simState.turntableAngle;
+
+        // -----------------------------------------------------------------------
+        // A. UPDATE 3D GEOMETRY TRANSFORMS & CUTAWAY WEDGE MASKING
+        // -----------------------------------------------------------------------
+        // 01. Stepped Cone Ashlar Blocks
+        let visibleConeBlocks = 0;
+        for (let i = 0; i < coneBlockData.length; i++) {
+          const blk = coneBlockData[i];
+          const isCut =
+            cutActive && normalizeAngleDiff(blk.theta, MONUMENT_SPECS.cutCenterAngle) < cutHalfRad;
+
+          if (isCut) {
+            _scale.set(0, 0, 0);
+            _pos.set(0, -100, 0);
+            _quat.identity();
+          } else {
+            visibleConeBlocks++;
+            const tierExplodeY = blk.course * 0.56 * exp;
+            const radialExplode = (1.0 + blk.course * 0.06) * exp * 1.4;
+            const r = blk.radius + radialExplode;
+            _pos.set(Math.sin(blk.theta) * r, blk.y + tierExplodeY, Math.cos(blk.theta) * r);
+            _euler.set(blk.tiltX, blk.theta, blk.tiltZ, "YXZ");
+            _quat.setFromEuler(_euler);
+            _scale.set(blk.width, blk.height, blk.depth);
+          }
+          _mat4.compose(_pos, _quat, _scale);
+          coneInstancedMesh.setMatrixAt(i, _mat4);
+        }
+        coneInstancedMesh.instanceMatrix.needsUpdate = true;
+
+        // Pointed Triangular Apex Capstone Wedges
+        summitWedges.forEach((w) => {
+          const isCut =
+            cutActive && normalizeAngleDiff(w.theta, MONUMENT_SPECS.cutCenterAngle) < cutHalfRad;
+          w.mesh.visible = !isCut;
+          w.mesh.position.y =
+            apexBaseY + apexCapHeight * 0.5 - 0.08 + (courseCount + 0.5) * 0.56 * exp;
+        });
+
+        // 02. Base Drum Wedges
+        drumWedges.forEach((w) => {
+          const isCut =
+            cutActive && normalizeAngleDiff(w.theta, MONUMENT_SPECS.cutCenterAngle) < cutHalfRad;
+          w.mesh.visible = !isCut;
+          const radialOut = exp * 1.25;
+          w.mesh.position.set(
+            Math.sin(w.theta) * radialOut,
+            exp * 0.35,
+            Math.cos(w.theta) * radialOut
+          );
+        });
+
+        // 03. 60 Engaged Doric Columns
+        let visibleCols = 0;
+        for (let i = 0; i < columnData.length; i++) {
+          const col = columnData[i];
+          const isCut =
+            cutActive && normalizeAngleDiff(col.theta, MONUMENT_SPECS.cutCenterAngle) < cutHalfRad;
+          if (isCut) {
+            _scale.set(0, 0, 0);
+            _pos.set(0, -100, 0);
+            _quat.identity();
+          } else {
+            visibleCols++;
+            const r = col.radius + exp * 3.8;
+            _pos.set(Math.sin(col.theta) * r, col.y + exp * 0.65, Math.cos(col.theta) * r);
+            _quat.identity();
+            _scale.set(1, 1, 1);
+          }
+          _mat4.compose(_pos, _quat, _scale);
+          colInstanced.setMatrixAt(i, _mat4);
+        }
+        colInstanced.instanceMatrix.needsUpdate = true;
+
+        // 04. Timber Shoring & Boarding (separate radially SE along 0.48 rad)
+        const shoringAngle = 0.48;
+        const shoringHiddenByCut =
+          cutActive && normalizeAngleDiff(shoringAngle, MONUMENT_SPECS.cutCenterAngle) < cutHalfRad * 0.65;
+        lowerShoring.visible = !shoringHiddenByCut;
+        upperBoarding.visible = !shoringHiddenByCut;
+
+        const shoringOut = exp * 5.2;
+        lowerShoring.position.set(
+          Math.sin(shoringAngle) * shoringOut,
+          exp * 0.4,
+          Math.cos(shoringAngle) * shoringOut
+        );
+        upperBoarding.position.set(
+          Math.sin(shoringAngle) * (exp * 5.8),
+          exp * 8.2,
+          Math.cos(shoringAngle) * (exp * 5.8)
+        );
+
+        // 05. Perimeter Scattered Ashlar Blocks
+        for (let i = 0; i < perimData.length; i++) {
+          const p = perimData[i];
+          _pos.set(p.x, p.y + exp * 1.45, p.z);
+          _euler.set(p.tiltX, p.rotY, p.tiltZ);
+          _quat.setFromEuler(_euler);
+          _scale.set(p.w, p.h, p.d);
+          _mat4.compose(_pos, _quat, _scale);
+          perimInstanced.setMatrixAt(i, _mat4);
+        }
+        perimInstanced.instanceMatrix.needsUpdate = true;
+
+        // 06. Internal Core Wedges + Dynamic Section Plane Walls + Funerary Chamber
+        coreWedges.forEach((w) => {
+          const isCut =
+            cutActive && normalizeAngleDiff(w.theta, MONUMENT_SPECS.cutCenterAngle) < cutHalfRad;
+          w.mesh.visible = !isCut;
+        });
+
+        sectionWallLeft.visible = cutActive;
+        sectionWallRight.visible = cutActive;
+        if (cutActive) {
+          // Shape lies in +X/+Y plane; rotate Y by (theta - PI/2) so +X aligns with (sin(theta), cos(theta))
+          sectionWallLeft.rotation.y =
+            MONUMENT_SPECS.cutCenterAngle - cutHalfRad - Math.PI * 0.5;
+          sectionWallRight.rotation.y =
+            MONUMENT_SPECS.cutCenterAngle + cutHalfRad - Math.PI * 0.5;
+        }
+        chamberGlow.intensity = cutActive ? THREE.MathUtils.clamp(simState.cutDegCurrent / 120, 0, 1) * 4.5 : 0;
+
+        // -----------------------------------------------------------------------
+        // B. ASSEMBLY ISOLATION & ACCENT EMPHASIS
+        // -----------------------------------------------------------------------
+        const active = simState.activeAssembly;
+        const isAll = active === "all";
+
+        Object.entries(groupMaterials).forEach(([key, mat]) => {
+          const matId = key === "chamber" ? "interior-cut" : key;
+          const isSelected = matId === active;
+
+          if (isAll) {
+            mat.transparent = false;
+            mat.opacity = 1.0;
+            mat.emissive.copy(_zeroColor);
+            mat.emissiveIntensity = 0.0;
+          } else if (isSelected) {
+            mat.transparent = false;
+            mat.opacity = 1.0;
+            mat.emissive.copy(_accentColor);
+            mat.emissiveIntensity = key === "chamber" ? 0.24 : 0.14;
+          } else {
+            mat.transparent = true;
+            mat.opacity = 0.22;
+            mat.emissive.copy(_zeroColor);
+            mat.emissiveIntensity = 0.0;
+          }
+        });
+
+        // -----------------------------------------------------------------------
+        // C. SMOOTH DAMPED CAMERA TRANSITIONS
+        // -----------------------------------------------------------------------
+        if (simState.camTransitionActive) {
+          const camDamp = isSoftwareGl ? 14 : 4.8;
+          camera.position.x = THREE.MathUtils.damp(
+            camera.position.x,
+            simState.camTargetPos.x,
+            camDamp,
+            safeDt
+          );
+          camera.position.y = THREE.MathUtils.damp(
+            camera.position.y,
+            simState.camTargetPos.y,
+            camDamp,
+            safeDt
+          );
+          camera.position.z = THREE.MathUtils.damp(
+            camera.position.z,
+            simState.camTargetPos.z,
+            camDamp,
+            safeDt
+          );
+          controls.target.x = THREE.MathUtils.damp(
+            controls.target.x,
+            simState.camTargetLook.x,
+            camDamp,
+            safeDt
+          );
+          controls.target.y = THREE.MathUtils.damp(
+            controls.target.y,
+            simState.camTargetLook.y,
+            camDamp,
+            safeDt
+          );
+          controls.target.z = THREE.MathUtils.damp(
+            controls.target.z,
+            simState.camTargetLook.z,
+            camDamp,
+            safeDt
+          );
+
+          if (
+            camera.position.distanceTo(simState.camTargetPos) < 0.25 &&
+            controls.target.distanceTo(simState.camTargetLook) < 0.15
+          ) {
+            simState.camTransitionActive = false;
+          }
+        }
+        controls.update();
+
+        // -----------------------------------------------------------------------
+        // D. SYNCHRONIZED 3D-TO-2D CALLOUT PINS
+        // -----------------------------------------------------------------------
+        dom.calloutLayer.classList.toggle("hidden", !simState.showLabels);
+        if (simState.showLabels) {
+          const w = window.innerWidth;
+          const h = window.innerHeight;
+          const cosR = Math.cos(simState.turntableAngle);
+          const sinR = Math.sin(simState.turntableAngle);
+
+          SUBSYSTEMS.forEach((sub, idx) => {
+            const { pin, line, dot } = calloutElements[sub.id];
+            // Adjust anchor dynamically for Explode & Turntable
+            let ax = sub.anchor.x;
+            let ay = sub.anchor.y;
+            let az = sub.anchor.z;
+
+            if (sub.id === "stepped-cone") ay += exp * 9.5;
+            else if (sub.id === "base-drum") ay += exp * 0.4;
+            else if (sub.id === "columns-moldings") {
+              az += exp * 3.8;
+              ay += exp * 0.6;
+            } else if (sub.id === "timber-shoring") {
+              ax += Math.sin(0.48) * exp * 5.2;
+              az += Math.cos(0.48) * exp * 5.2;
+            } else if (sub.id === "perimeter-blocks") {
+              ay += exp * 1.45;
+            }
+
+            // Apply monument turntable rotation around Y
+            const rx = ax * cosR + az * sinR;
+            const rz = -ax * sinR + az * cosR;
+            _projVec.set(rx, ay, rz).project(camera);
+
+            const inFront = _projVec.z < 1 && _projVec.z > -1;
+            const sx = (_projVec.x * 0.5 + 0.5) * w;
+            const sy = (-_projVec.y * 0.5 + 0.5) * h;
+
+            const showInterior = sub.id !== "interior-cut" || cutActive || active === "interior-cut";
+            const visible = inFront && showInterior && sx > 40 && sx < w - 40 && sy > 50 && sy < h - 50;
+
+            pin.style.display = visible ? "flex" : "none";
+            line.style.display = visible ? "block" : "none";
+            dot.style.display = visible ? "block" : "none";
+
+            if (visible) {
+              const expandsLeft = sx < w * 0.5;
+              const offsetX = expandsLeft ? -18 : 18;
+              const offsetY = (idx % 2 === 0 ? -1 : 1) * 14 - 8;
+              const leftPad = simState.hudCollapsed ? 20 : 292;
+              const rightPad = simState.hudCollapsed ? 20 : 308;
+              const estPinW = 215;
+              const minX = expandsLeft ? leftPad + estPinW : leftPad;
+              const maxX = expandsLeft ? w - rightPad : w - rightPad - estPinW;
+              const lx =
+                minX < maxX
+                  ? THREE.MathUtils.clamp(sx + offsetX, minX, maxX)
+                  : THREE.MathUtils.clamp(sx + offsetX, 24, Math.max(24, w - 24));
+              const ly = THREE.MathUtils.clamp(sy + offsetY, 82, h - 108);
+
+              pin.style.left = `${lx}px`;
+              pin.style.top = `${ly}px`;
+              pin.style.transform = expandsLeft ? "translate(-100%, -50%)" : "translate(0%, -50%)";
+
+              const isAct = active === sub.id;
+              pin.classList.toggle("active", isAct);
+              pin.classList.toggle("dimmed", !isAll && !isAct);
+
+              line.setAttribute("x1", sx.toFixed(1));
+              line.setAttribute("y1", sy.toFixed(1));
+              line.setAttribute("x2", lx.toFixed(1));
+              line.setAttribute("y2", ly.toFixed(1));
+              line.setAttribute("stroke", isAct ? "#e85d1a" : "#888277");
+
+              dot.setAttribute("cx", sx.toFixed(1));
+              dot.setAttribute("cy", sy.toFixed(1));
+              dot.setAttribute("fill", isAct ? "#e85d1a" : "#191815");
+            }
+          });
+        }
+
+        // -----------------------------------------------------------------------
+        // E. SYNCHRONIZE ALL HUD TELEMETRY & CONTROLS FROM THIS SAME STATE (I18N)
+        // -----------------------------------------------------------------------
+        const t = I18N[simState.lang];
+        const expPct = Math.round(exp * 100);
+        const cutDegRounded = Math.round(simState.cutDegCurrent);
+        const dynamicHeight = MONUMENT_SPECS.totalHeight + courseCount * 0.56 * exp;
+
+        // Top Header
+        dom.hdrCamMode.textContent = simState.autoTour
+          ? t.camAutoTour
+          : simState.turntable
+          ? t.camTurntable
+          : t.camOrbit;
+        dom.hdrAssembly.textContent =
+          active === "all" ? t.allLabel : t.subsystems[active].shortLabel;
+        dom.hdrCutaway.textContent = `${cutDegRounded}°`;
+        dom.hdrExplode.textContent = `${expPct}%`;
+        dom.hdrTour.textContent = simState.playing ? t.tourPlaying : t.tourStandby;
+        dom.hdrTour.className = simState.playing ? "accent" : "";
+
+        // Left Telemetry Card 1: Geometry & Proportions
+        dom.telHeight.textContent = `${dynamicHeight.toFixed(2)} ${t.unitM}`;
+        dom.telWedge.textContent = `${simState.cutDegCurrent.toFixed(1)}°`;
+
+        // Left Telemetry Card 2: Masonry & Structural Load
+        const coneIntegrityPct = Math.round((visibleConeBlocks / coneBlockData.length) * 100);
+        dom.loadAshlar.textContent = `${visibleConeBlocks.toLocaleString()} / ${coneBlockData.length.toLocaleString()}`;
+        dom.barAshlar.style.width = `${coneIntegrityPct}%`;
+        dom.barAshlar.classList.toggle("accent", active === "stepped-cone");
+
+        dom.loadColumns.textContent = `${visibleCols} / ${MONUMENT_SPECS.columnCount} ${t.unitCols}`;
+        dom.barColumns.style.width = `${Math.round((visibleCols / MONUMENT_SPECS.columnCount) * 100)}%`;
+        dom.barColumns.classList.toggle(
+          "accent",
+          active === "columns-moldings" || active === "base-drum"
+        );
+
+        dom.loadPerimeter.textContent = `${perimBlockCount} ${t.unitBlks}`;
+        dom.barPerimeter.classList.toggle("accent", active === "perimeter-blocks");
+
+        dom.loadShoring.textContent = shoringHiddenByCut
+          ? t.shoringSectioned
+          : exp > 0.2
+          ? `${t.shoringOffset} +${(exp * 5.2).toFixed(1)}${t.unitM}`
+          : t.shoringActive;
+
+        // Left Telemetry Card 3: Live Layer Inspection Exposure (%)
+        SUBSYSTEMS.forEach((sub) => {
+          let exposure = 0;
+          if (sub.id === "stepped-cone") {
+            exposure = Math.round(
+              THREE.MathUtils.clamp(55 + exp * 45 + (active === sub.id ? 25 : 0), 0, 100)
+            );
+          } else if (sub.id === "base-drum") {
+            exposure = Math.round(
+              THREE.MathUtils.clamp(50 + exp * 35 + (active === sub.id ? 30 : 0), 0, 100)
+            );
+          } else if (sub.id === "columns-moldings") {
+            exposure = Math.round(
+              THREE.MathUtils.clamp(45 + exp * 48 + (active === sub.id ? 28 : 0), 0, 100)
+            );
+          } else if (sub.id === "timber-shoring") {
+            exposure = shoringHiddenByCut
+              ? 18
+              : Math.round(THREE.MathUtils.clamp(68 + exp * 32, 0, 100));
+          } else if (sub.id === "perimeter-blocks") {
+            exposure = Math.round(THREE.MathUtils.clamp(75 + exp * 25, 0, 100));
+          } else if (sub.id === "interior-cut") {
+            exposure = Math.round(
+              THREE.MathUtils.clamp((simState.cutDegCurrent / 150) * 100, 0, 100)
+            );
+          }
+          const row = exposureRows[sub.id];
+          row.valEl.textContent = `${exposure}%`;
+          row.barEl.style.width = `${exposure}%`;
+          row.barEl.classList.toggle(
+            "accent",
+            active === sub.id || (sub.id === "interior-cut" && exposure > 20)
+          );
+        });
+
+        // Right Column Controls Sync
+        dom.assemblyBtns.forEach((btn) => {
+          btn.classList.toggle("active", btn.dataset.assembly === active);
+        });
+
+        dom.btnLabels.classList.toggle("active", simState.showLabels);
+        dom.btnExploded.classList.toggle("active", simState.explodedTarget > 0.15);
+        dom.btnCutaway.classList.toggle("active", simState.cutDegTarget > 15);
+        dom.btnTurntable.classList.toggle("active", simState.turntable);
+
+        dom.sliderExplode.value = String(Math.round(simState.explodedTarget * 100));
+        dom.valExplodeSlider.textContent = `${expPct}%`;
+        dom.sliderCutaway.value = String(Math.round(simState.cutDegTarget));
+        dom.valCutawaySlider.textContent = `${cutDegRounded}°`;
+
+        // Right Column Subsystems Checklist Sync
+        SUBSYSTEMS.forEach((sub) => {
+          const { btn, statusEl } = subsystemRows[sub.id];
+          const isAct = active === sub.id;
+          btn.classList.toggle("active", isAct);
+          let statusKey = sub.baseStatusKey;
+          if (isAct) {
+            statusKey = "ISOLATED";
+          } else if (sub.id === "interior-cut") {
+            statusKey = cutActive ? "EXPOSED" : "ENCLOSED";
+          } else if (exp > 0.25) {
+            statusKey = "SEPARATED";
+          }
+          statusEl.textContent = t.statuses[statusKey];
+        });
+
+        // Bottom Timeline & Operation Log Sync
+        dom.btnPlay.textContent = simState.playing ? t.pauseTour : t.playTour;
+        dom.btnPlay.classList.toggle("playing", simState.playing);
+
+        let opText = t.opActions[simState.opActionType] || t.opActions.surveyFull;
+        if (simState.opActionType === "isolate" && simState.opActionMeta) {
+          opText = `${t.opActions.isolatePrefix} · ${t.subsystems[simState.opActionMeta].shortLabel}`;
+        } else if (simState.opActionType === "explodePct") {
+          opText = `${t.opActions.explodePrefix} · ${simState.opActionMeta}%`;
+        } else if (simState.opActionType === "cutawayDeg") {
+          opText = `${t.opActions.cutawayPrefix} · ${simState.opActionMeta}°`;
+        }
+        dom.opActionLabel.textContent = opText;
+
+        dom.timelineClock.textContent = `${formatClock(simState.elapsed)} / 00:30.0`;
+        dom.timelineScrubber.value = simState.elapsed.toFixed(2);
+
+        if (simState.autoTour) {
+          dom.tourStatusText.textContent = t.autoTourActive;
+          dom.tourStatusText.classList.add("auto");
+        } else {
+          const rem = Math.max(0, Math.ceil(MONUMENT_SPECS.idleAutoTourDelay - simState.idleSeconds));
+          dom.tourStatusText.textContent = t.manualIdle.replace("{s}", String(rem));
+          dom.tourStatusText.classList.remove("auto");
+        }
+
+        dom.chapterBtns.forEach((btn, idx) => {
+          const ch = TOUR_CHAPTERS[idx];
+          const isCurrent = simState.elapsed >= ch.start && simState.elapsed < ch.end + 0.01;
+          btn.classList.toggle("active", isCurrent);
+        });
+      }
+
+      // =========================================================================
+      // 10. ANIMATION LOOP (WITH SOFTWARE-WEBGL PACING) & CLEANUP
+      // =========================================================================
+      let frameId = 0;
+      let lastTimeMs = performance.now();
+
+      function afterDraw(cb) {
+        const gl = renderer.getContext();
+        if (!gl || typeof gl.fenceSync !== "function") {
+          frameId = window.setTimeout(cb, 80);
+          return;
+        }
+        const sync = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
+        gl.flush();
+        const poll = () => {
+          const state = sync && gl.getSyncParameter(sync, gl.SYNC_STATUS);
+          if (state === gl.UNSIGNALED) {
+            frameId = window.setTimeout(poll, 5);
+          } else {
+            if (sync) gl.deleteSync(sync);
+            frameId = window.setTimeout(cb, 80);
+          }
+        };
+        frameId = window.setTimeout(poll, 5);
+      }
+
+      function tick() {
+        const now = performance.now();
+        const dt = (now - lastTimeMs) / 1000;
+        lastTimeMs = now;
+
+        updateSimulation(simState.elapsed, dt);
+        renderer.render(scene, camera);
+
+        if (isSoftwareGl) {
+          afterDraw(tick);
+        } else {
+          frameId = requestAnimationFrame(tick);
+        }
+      }
+
+      // Initial synchronous evaluation & start loop
+      updateSimulation(0, 0.016);
+      tick();
+
+      function handleResize() {
+        const w = window.innerWidth;
+        const h = window.innerHeight;
+        camera.aspect = w / h;
+        camera.updateProjectionMatrix();
+        renderer.setSize(w, h);
+        renderer.setPixelRatio(isSoftwareGl ? 1 : Math.min(window.devicePixelRatio, 2));
+      }
+      window.addEventListener("resize", handleResize);
+
+      window.addEventListener("beforeunload", () => {
+        cancelAnimationFrame(frameId);
+        clearTimeout(frameId);
+        window.removeEventListener("resize", handleResize);
+        controls.dispose();
+        disposableResources.forEach((res) => {
+          if (res && typeof res.dispose === "function") res.dispose();
+        });
+        if (scene.environment) scene.environment.dispose();
+        renderer.dispose();
+      });
+    </script>
+  </body>
+</html>
